@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   let body: { name?: string; mimeType?: string; size?: number; projectId?: string };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request body." }, { status: 400 }); }
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 180) : "";
-  const mimeType = typeof body.mimeType === "string' ? body.mimeType : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
   const size = Number(body.size);
   if (!name || name.length > 180) return Response.json({ error: "File name is required." }, { status: 400 });
   if (!allowedMimeTypes.has(mimeType)) return Response.json({ error: "This file type is not supported." }, { status: 415 });
