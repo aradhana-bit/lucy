@@ -26,11 +26,11 @@ No OpenAI API key has been configured. Keep `LUCY_AI_ENABLED=false` until a vali
 
 ## Preview deployment
 
-A successful preview deployment has been produced from the development branch. Use the Vercel project dashboard for the current deployment URL; deployment-specific URLs change on every build. The stable branch alias is configured as a Neon Auth trusted origin.
+A successful preview deployment has been produced from the development branch. Use the Vercel project dashboard for the current deployment URL; deployment-specific URLs change on every build. The stable branch alias is configured as a Neon Auth trusted origin. Preview and production currently share the main Neon branch; before inviting external testers or storing real user data, create a dedicated preview branch with its own Auth endpoint and storage endpoint, then scope Vercel Preview/Development variables to it.
 
 ## Production launch checklist
 
-- [ ] Merge the reviewed development branch into `main`.
+- [ ] Create an isolated Neon preview branch and point Vercel Preview/Development environment variables at it.\n- [ ] Merge the reviewed development branch into `main`.
 - [ ] Confirm a production deployment builds successfully.
 - [ ] Verify the production domain is listed as a Neon Auth trusted origin.
 - [ ] Test sign-up, email OTP verification, sign-in, session refresh, and sign-out.
