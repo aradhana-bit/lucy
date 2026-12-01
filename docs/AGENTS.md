@@ -30,3 +30,14 @@ Lucy has a central coordinator profile and eight specialist instruction profiles
 These are currently prompt-specialized chat profiles, not independent autonomous workers. They do not yet have tools, private memory, task queues, execution sandboxes, or cross-agent delegation. No profile should claim it has carried out external work unless a future connected tool confirms the action.
 
 The CEO orchestration phase will add structured task decomposition, specialist delegation, approval gates, and a traceable run history. The execution phase will add durable task state and background processing.
+
+
+## Project and task integration
+
+- Projects are workspace-scoped and managed through `/projects`.
+- Each project has a task board at `/projects/[id]`.
+- Tasks can be assigned to Lucy or a specialist profile and have validated priority/status values.
+- Every project/task API checks the authenticated session and scopes queries by the resolved workspace.
+- Chat requests persist specialist runs to `agent_runs` and link them to a workspace conversation.
+
+These capabilities provide durable task tracking, but they do not yet execute tasks autonomously. CEO planning, approval-based task generation, tool permissions, background workers, retries, and external integrations remain separate implementation steps.
