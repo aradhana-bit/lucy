@@ -89,6 +89,6 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 - User-approved memories can be added and deleted at `/memory` and are included in that user's AI context.
 - Projects and tasks can be created, assigned to specialist profiles, and updated at `/projects`.
 - Lucy can draft schema-validated specialist plans and create tasks only after the user explicitly approves them.
-- A private Neon Object Storage bucket is provisioned; the app-side signing/upload flow is still pending.
+- Private file uploads, verification, signed downloads, and deletion are integrated with Neon Object Storage at `/files`.
 - AI generation remains disabled by default until an OpenAI API key is configured and verified.
-- Autonomous specialist tool execution, file upload UI, full end-to-end auth verification, and production launch checks remain in progress.
+- Autonomous specialist write-tool execution, full end-to-end auth verification, and production launch checks remain in progress.
