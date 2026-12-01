@@ -84,6 +84,10 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 - Email/password sign-up and sign-in routes are implemented; email OTP verification is required.
 - First sign-in creates a personal workspace and seeds Lucy plus eight specialist profiles.
 - AI chat UI and the authenticated OpenAI streaming endpoint are implemented at `/ask` and `/api/chat`.
-- Specialist directory is available at `/agents`; agent profiles are currently instruction-based, not autonomous tool workers.
-- AI generation remains disabled by default until the environment is configured and verification is complete.
-- Durable chat history, memory retrieval, CEO orchestration, task execution, file storage, and deployment verification remain in progress.
+- Specialist directory is available at `/agents`; profiles are currently instruction-based and run records are persisted.
+- Conversations and message history are persisted in PostgreSQL; chat uses database-owned history rather than trusting client-supplied transcripts.
+- User-approved memories can be added and deleted at `/memory` and are included in that user's AI context.
+- Projects and tasks can be created, assigned to specialist profiles, and updated at `/projects`.
+- A private Neon Object Storage bucket is provisioned; the app-side signing/upload flow is still pending.
+- AI generation remains disabled by default until an OpenAI API key is configured and verified.
+- CEO plan generation, autonomous tool execution, file upload UI, full end-to-end auth verification, and production launch checks remain in progress.
