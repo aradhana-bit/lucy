@@ -1,6 +1,8 @@
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { getAgentProfile } from "@/lib/agents";
+import { getDb } from "@/lib/db";
+import { ensureUserWorkspace } from "@/lib/workspace";
 import { auth } from "@/lib/auth/server";
 
 export const runtime = "nodejs";
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { messages?: UIMessage[]; agentId?: string };
+  let body: { messages?: UIMessage[]; agentId?: string; conversationId?: string };
   try {
     body = await request.json();
   } catch {
@@ -42,17 +44,67 @@ export async function POST(request: Request) {
     .map((part) => part.text)
     .join(" ") ?? "";
 
+  if (!latestText.trim()) {
+    return Response.json({ error: "Enter a message." }, { status: 400 });
+  }
+
   if (latestText.length > 12000) {
     return Response.json({ error: "Message is too long. Keep it under 12,000 characters." }, { status: 413 });
   }
 
+  if (typeof body.conversationId !== "string") {
+    return Response.json({ error: "A conversation ID is required." }, { status: 400 });
+  }
+
   try {
+    const workspaceId = await ensureUserWorkspace({ id: session.user.id, email: session.user.email, name: session.user.name });
+    const sql = getDb();
+    const conversationRows = await sql`
+      SELECT id FROM conversations
+      WHERE id = ${body.conversationId}::uuid AND workspace_id = ${workspaceId}::uuid
+      LIMIT 1
+    `;
+    if (!conversationRows.length) return Response.json({ error: "Conversation not found." }, { status: 404 });
+
     const agent = getAgentProfile(body.agentId);
+    const agentRows = await sql`
+      SELECT id FROM agents WHERE workspace_id = ${workspaceId}::uuid AND slug = ${agent.id} LIMIT 1
+    `;
+    const agentDatabaseId = agentRows[0]?.id as string | undefined;
+    if (!agentDatabaseId) return Response.json({ error: "Agent not found." }, { status: 404 });
+
+    await sql`
+      INSERT INTO messages (workspace_id, conversation_id, role, content, agent_id, metadata)
+      VALUES (${workspaceId}::uuid, ${body.conversationId}::uuid, 'user', ${latestText}, ${agentDatabaseId}::uuid, ${JSON.stringify({ selectedAgent: agent.id })}::jsonb)
+    `;
+    const runRows = await sql`
+      INSERT INTO agent_runs (workspace_id, agent_id, conversation_id, status, input, started_at)
+      VALUES (${workspaceId}::uuid, ${agentDatabaseId}::uuid, ${body.conversationId}::uuid, 'running', ${JSON.stringify({ agentId: agent.id, userMessage: latestText })}::jsonb, now())
+      RETURNING id
+    `;
+    const runId = runRows[0].id as string;
     const result = streamText({
       model: openai.responses(process.env.OPENAI_MODEL || "gpt-6-luna"),
       system: `You are ${agent.name}, Lucy AI's ${agent.specialty} specialist. ${agent.instructions}${safetyInstructions}`,
       messages: await convertToModelMessages(body.messages),
       maxOutputTokens: 2000,
+      onFinish: async ({ text, usage }) => {
+        await sql`
+          INSERT INTO messages (workspace_id, conversation_id, role, content, agent_id, model_provider, model_name, token_input, token_output)
+          VALUES (${workspaceId}::uuid, ${body.conversationId}::uuid, 'assistant', ${text}, ${agentDatabaseId}::uuid, 'openai', ${process.env.OPENAI_MODEL || "gpt-6-luna"}, ${usage.inputTokens ?? null}, ${usage.outputTokens ?? null})
+        `;
+        await sql`
+          UPDATE agent_runs SET status = 'succeeded', output = ${JSON.stringify({ text, usage })}::jsonb, finished_at = now()
+          WHERE id = ${runId}::uuid AND workspace_id = ${workspaceId}::uuid
+        `;
+        await sql`UPDATE conversations SET updated_at = now() WHERE id = ${body.conversationId}::uuid AND workspace_id = ${workspaceId}::uuid`;
+      },
+      onError: async ({ error }) => {
+        await sql`
+          UPDATE agent_runs SET status = 'failed', error = ${String(error).slice(0, 2000)}, finished_at = now()
+          WHERE id = ${runId}::uuid AND workspace_id = ${workspaceId}::uuid
+        `;
+      },
     });
 
     return result.toUIMessageStreamResponse({
