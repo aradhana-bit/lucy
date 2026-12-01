@@ -60,6 +60,18 @@ export async function POST(request: Request) {
   try {
     const workspaceId = await ensureUserWorkspace({ id: session.user.id, email: session.user.email, name: session.user.name });
     const sql = getDb();
+    const rateRows = await sql`
+      SELECT COUNT(*)::int AS count FROM agent_runs
+      WHERE workspace_id = ${workspaceId}::uuid AND started_at > now() - interval '1 minute'
+    `;
+    if ((rateRows[0].count as number) >= 12) return Response.json({ error: "Lucy is receiving too many requests. Try again in a minute." }, { status: 429 });
+    const usageRows = await sql`
+      SELECT COALESCE(SUM(COALESCE(m.token_input, 0) + COALESCE(m.token_output, 0)), 0)::bigint AS tokens
+      FROM messages m JOIN conversations c ON c.workspace_id = m.workspace_id AND c.id = m.conversation_id
+      WHERE c.workspace_id = ${workspaceId}::uuid AND c.created_by = ${session.user.id}
+        AND m.created_at > now() - interval '1 day'
+    `;
+    if (Number(usageRows[0].tokens) >= 200000) return Response.json({ error: "Your daily AI usage limit has been reached. Try again tomorrow." }, { status: 429 });
     const conversationRows = await sql`
       SELECT id FROM conversations
       WHERE id = ${body.conversationId}::uuid AND workspace_id = ${workspaceId}::uuid
