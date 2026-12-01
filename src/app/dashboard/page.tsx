@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Activity,
   ArrowUpRight,
@@ -47,7 +48,7 @@ function Sidebar() {
 
   return (
     <aside className="hidden w-[248px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0b0b0e] px-4 py-5 lg:flex">
-      <a href="/" className="mb-9 flex items-center gap-3 px-2">
+      <Link href="/" className="mb-9 flex items-center gap-3 px-2">
         <span className="flex size-9 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200 ring-1 ring-violet-300/20">
           <Sparkles size={19} />
         </span>
@@ -65,7 +66,7 @@ function Sidebar() {
         {links.map(({ label, icon: Icon, active }) => (
           <a key={label} href={label === "Overview" ? "/dashboard" : label === "Ask Lucy" ? "/ask" : label === "My agents" ? "/agents" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
             <Icon size={17} />{label}
-          </a>
+          </Link>
         ))}
       </nav>
       <div className="mt-9 flex items-center justify-between px-2">
@@ -104,7 +105,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 text-sm text-zinc-500"><Command size={15} /> <span>Workspace</span><span>/</span><span className="text-zinc-200">Overview</span></div>
           <div className="flex items-center gap-3">
             <button aria-label="Search" className="rounded-lg p-2 text-zinc-500 hover:bg-white/[0.05] hover:text-white"><Search size={17} /></button>
-            <button className="hidden rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300 sm:block">What's new</button>
+            <button className="hidden rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300 sm:block">What&apos;s new</button>
             <span className="flex size-8 items-center justify-center rounded-full bg-violet-400/15 text-xs font-semibold text-violet-200">A</span>
           </div>
         </header>
@@ -123,7 +124,7 @@ export default function DashboardPage() {
               <div className="max-w-xl">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-200/15 bg-violet-200/[0.08] px-3 py-1 text-[11px] font-medium text-violet-200"><Sparkles size={13} /> YOUR AI WORKFORCE</div>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Big ideas need a great team.</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">Tell Lucy what you want to achieve. She'll help shape the plan and bring the right specialists into the work.</p>
+                <p className="mt-2 text-sm leading-6 text-zinc-400">Tell Lucy what you want to achieve. She&apos;ll help shape the plan and bring the right specialists into the work.</p>
                 <a href="/ask" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100">Start a conversation <ArrowUpRight size={14} /></a>
               </div>
               <div className="hidden size-36 items-center justify-center rounded-full border border-violet-200/10 bg-violet-200/[0.04] md:flex">
@@ -149,7 +150,7 @@ export default function DashboardPage() {
 
           <div className="mt-8 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
             <section className="rounded-xl border border-white/[0.07] bg-[#101014] p-5 sm:p-6">
-              <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold">Recent work</h3><p className="mt-1 text-xs text-zinc-600">A snapshot of what's moving</p></div><button className="text-xs text-violet-300 hover:text-violet-200">View all</button></div>
+              <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold">Recent work</h3><p className="mt-1 text-xs text-zinc-600">A snapshot of what&apos;s moving</p></div><button className="text-xs text-violet-300 hover:text-violet-200">View all</button></div>
               <div className="mt-5 divide-y divide-white/[0.06]">
                 {tasks.map((task) => (
                   <div key={task.title} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
