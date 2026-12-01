@@ -6,7 +6,7 @@
 - Streaming endpoint: `POST /api/chat`.
 - UI streaming and message state: Vercel AI SDK.
 - Model provider: OpenAI through `@ai-sdk/openai`.
-- Default model: `gpt-4.1-mini`, overridable with `OPENAI_MODEL`.
+- Default model: `gpt-6-luna`, overridable with `OPENAI_MODEL`.
 - API keys remain server-side. Never expose them through a `NEXT_PUBLIC_` variable.
 - Chat history is currently held in the browser session only. Persistent conversations are part of the database integration phase.
 
@@ -16,7 +16,7 @@ Add these values to `.env.local` after installing dependencies:
 
 ```env
 OPENAI_API_KEY=your_openai_api_key
-OPENAI_MODEL=gpt-4.1-mini
+OPENAI_MODEL=gpt-6-luna
 LUCY_AI_ENABLED=false
 ```
 
