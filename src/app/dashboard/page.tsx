@@ -63,7 +63,7 @@ function Sidebar() {
       <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Workspace</p>
       <nav className="space-y-1">
         {links.map(({ label, icon: Icon, active }) => (
-          <a key={label} href={label === "Overview" ? "/dashboard" : label === "Ask Lucy" ? "/ask" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
+          <a key={label} href={label === "Overview" ? "/dashboard" : label === "Ask Lucy" ? "/ask" : label === "My agents" ? "/agents" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
             <Icon size={17} />{label}
           </a>
         ))}
