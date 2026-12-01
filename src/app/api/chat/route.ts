@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   try {
     const result = streamText({
-      model: openai(process.env.OPENAI_MODEL || "gpt-4.1-mini"),
+      model: openai.responses(process.env.OPENAI_MODEL || "gpt-6-luna"),
       system: systemPrompt,
       messages: await convertToModelMessages(body.messages),
       maxOutputTokens: 2000,
