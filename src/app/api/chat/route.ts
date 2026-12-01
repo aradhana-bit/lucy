@@ -1,14 +1,11 @@
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { openai } from "@ai-sdk/openai";
+import { getAgentProfile } from "@/lib/agents";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const systemPrompt = `You are Lucy, the central AI companion and workforce coordinator.
-Be clear, warm, practical, and honest. Help the user turn ideas into actionable work.
-Do not claim to have executed actions, accessed accounts, changed files, or contacted services unless a connected tool actually completed that action.
-When a task benefits from specialist input, explain which Lucy specialist could help: Product, Research, Developer, Designer, Marketing, Finance, Legal, or QA.
-Do not present legal, financial, or medical information as professional advice.`;
+const safetyInstructions = `\nBe clear, warm, practical, and honest. Help the user turn ideas into actionable work.\nDo not claim to have executed actions, accessed accounts, changed files, or contacted services unless a connected tool actually completed that action.\nDo not present legal, financial, or medical information as professional advice.`;
 
 export async function POST(request: Request) {
   if (process.env.LUCY_AI_ENABLED !== "true" || !process.env.OPENAI_API_KEY) {
@@ -18,7 +15,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { messages?: UIMessage[] };
+  let body: { messages?: UIMessage[]; agentId?: string };
   try {
     body = await request.json();
   } catch {
@@ -40,9 +37,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const agent = getAgentProfile(body.agentId);
     const result = streamText({
       model: openai.responses(process.env.OPENAI_MODEL || "gpt-6-luna"),
-      system: systemPrompt,
+      system: `You are ${agent.name}, Lucy AI's ${agent.specialty} specialist. ${agent.instructions}${safetyInstructions}`,
       messages: await convertToModelMessages(body.messages),
       maxOutputTokens: 2000,
     });
