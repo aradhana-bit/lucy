@@ -10,9 +10,10 @@ Lucy AI is being developed as an AI workforce platform with a central assistant,
 - React and TypeScript
 - Tailwind CSS
 - Lucide React
+- Vercel AI SDK with the OpenAI provider
 - ESLint
 
-Database, authentication, and AI provider integrations will be added in their dedicated development phases.
+PostgreSQL architecture and a streaming AI chat foundation are in place. Authentication, database connectivity, chat persistence, and specialist-agent execution remain gated or in progress.
 
 ## Requirements
 
@@ -76,4 +77,8 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 
 ## Project status
 
-The repository currently contains the initial application scaffold. Authentication, persistent storage, AI chat, and agent execution are planned for subsequent development phases.
+- Workspace dashboard and initial PostgreSQL schema are committed on the development phase branch.
+- AI chat UI and a guarded OpenAI streaming route are implemented at `/ask` and `/api/chat`.
+- The AI endpoint stays disabled by default until authentication and server-side session enforcement are complete.
+- Neon Managed Auth requires a confirmed project configuration and a Next.js/SDK compatibility decision.
+- Database migration execution, durable chat history, agent tools, and deployment verification are not yet complete.
