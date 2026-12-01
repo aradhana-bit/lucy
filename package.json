@@ -19,7 +19,8 @@
     "@ai-sdk/openai": "^3.0.0",
     "@ai-sdk/react": "^3.0.0",
     "ai": "^6.0.0",
-    "@neon/auth": "^0.8.2"
+    "@neon/auth": "^0.8.2",
+    "@neondatabase/serverless": "^1.2.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",
