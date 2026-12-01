@@ -19,7 +19,7 @@ Configured in Vercel for Development, Preview, and Production:
 - `NEON_AUTH_BASE_URL` — branch Managed Auth URL.
 - `NEON_AUTH_COOKIE_SECRET` — randomly generated server-only secret (sensitive).
 - `NEON_PROJECT_ID` and `NEON_BRANCH_ID`.
-- `OPENAI_MODEL=gpt-6-luna`.
+- `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` — scoped Neon Object Storage credential (sensitive, one-year expiry).\n- `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, and `NEON_STORAGE_BUCKET`.\n- `OPENAI_MODEL=gpt-6-luna`.
 - `LUCY_AI_ENABLED=false`.
 
 No OpenAI API key has been configured. Keep `LUCY_AI_ENABLED=false` until a valid key is added and usage limits/rate limits are ready.
