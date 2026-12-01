@@ -79,6 +79,7 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 
 - Workspace dashboard and initial PostgreSQL schema are committed on the development phase branch.
 - AI chat UI and a guarded OpenAI streaming route are implemented at `/ask` and `/api/chat`.
+- Nine instruction profiles (Lucy plus eight specialists) and a specialist directory are implemented at `/agents`.
 - The AI endpoint stays disabled by default until authentication and server-side session enforcement are complete.
 - Neon Managed Auth requires a confirmed project configuration and a Next.js/SDK compatibility decision.
 - Database migration execution, durable chat history, agent tools, and deployment verification are not yet complete.
