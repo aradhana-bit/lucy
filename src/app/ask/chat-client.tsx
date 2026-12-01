@@ -16,22 +16,41 @@ const suggestions = [
 export function AskLucyClient({ initialAgentId }: { initialAgentId: string }) {
   const [input, setInput] = useState("");
   const [agentId, setAgentId] = useState(initialAgentId);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState("");
   const { messages, sendMessage, status, error, stop, setMessages } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const busy = status === "submitted" || status === "streaming";
 
 
-  function sendCurrentMessage() {
+  async function sendCurrentMessage() {
     const text = input.trim();
     if (!text || busy) return;
-    sendMessage({ text }, { body: { agentId } });
-    setInput("");
+    setRequestError("");
+    try {
+      let activeConversationId = conversationId;
+      if (!activeConversationId) {
+        const response = await fetch("/api/conversations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: text.slice(0, 80) }),
+        });
+        if (!response.ok) throw new Error("Could not create a conversation. Please sign in again and retry.");
+        const data = await response.json() as { conversationId: string };
+        activeConversationId = data.conversationId;
+        setConversationId(activeConversationId);
+      }
+      sendMessage({ text }, { body: { agentId, conversationId: activeConversationId } });
+      setInput("");
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "Could not send your message.");
+    }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    sendCurrentMessage();
+    void sendCurrentMessage();
   }
 
   return (
@@ -42,7 +61,7 @@ export function AskLucyClient({ initialAgentId }: { initialAgentId: string }) {
           <span className="flex size-9 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Sparkles size={18} /></span>
           <div><p className="text-sm font-semibold">Ask Lucy</p><p className="text-[11px] text-zinc-500">Your AI companion and workforce coordinator</p></div>
         </div>
-        <div className="flex items-center gap-2"><select aria-label="Choose an AI specialist" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="max-w-36 rounded-lg border border-white/10 bg-[#141419] px-2 py-2 text-xs text-zinc-300 outline-none focus:border-violet-300/40 sm:max-w-none"><option value="lucy">Lucy · Coordinator</option><option value="product">Product</option><option value="research">Research</option><option value="developer">Developer</option><option value="designer">Designer</option><option value="marketing">Marketing</option><option value="finance">Finance</option><option value="legal">Legal</option><option value="qa">QA</option></select><button onClick={() => setMessages([])} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button></div>
+        <div className="flex items-center gap-2"><select aria-label="Choose an AI specialist" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="max-w-36 rounded-lg border border-white/10 bg-[#141419] px-2 py-2 text-xs text-zinc-300 outline-none focus:border-violet-300/40 sm:max-w-none"><option value="lucy">Lucy · Coordinator</option><option value="product">Product</option><option value="research">Research</option><option value="developer">Developer</option><option value="designer">Designer</option><option value="marketing">Marketing</option><option value="finance">Finance</option><option value="legal">Legal</option><option value="qa">QA</option></select><button onClick={() => { setMessages([]); setConversationId(null); setRequestError(""); }} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button></div>
       </header>
 
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 sm:px-8">
@@ -67,13 +86,13 @@ export function AskLucyClient({ initialAgentId }: { initialAgentId: string }) {
               </div>
             ))}
             {busy && <div className="flex items-center gap-3 text-xs text-zinc-500"><span className="flex size-8 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Sparkles size={15} /></span>Lucy is thinking…</div>}
-            {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] p-3 text-sm text-red-300">{error.message || "Something went wrong. Please try again."}</p>}
+            {(requestError || error) && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.06] p-3 text-sm text-red-300">{requestError || error?.message || "Something went wrong. Please try again."}</p>}
           </div>
         )}
 
         <div className="sticky bottom-0 bg-gradient-to-t from-[#09090c] via-[#09090c] to-transparent pb-6 pt-5">
           <form onSubmit={submit} className="rounded-2xl border border-white/10 bg-[#141419] p-3 shadow-2xl shadow-black/30 focus-within:border-violet-300/30">
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendCurrentMessage(); } }} placeholder="Message Lucy…" rows={2} maxLength={12000} className="max-h-40 min-h-14 w-full resize-y bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-zinc-600" />
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendCurrentMessage(); } }} placeholder="Message Lucy…" rows={2} maxLength={12000} className="max-h-40 min-h-14 w-full resize-y bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-zinc-600" />
             <div className="flex items-center justify-between px-1 pt-2">
               <span className="text-[10px] text-zinc-600">Enter to send · Shift + Enter for a new line</span>
               {busy ? <button type="button" onClick={stop} aria-label="Stop generating" className="flex size-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15"><Square size={14} /></button> : <button type="submit" disabled={!input.trim()} aria-label="Send message" className="flex size-9 items-center justify-center rounded-xl bg-violet-300 text-[#171020] transition hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-40"><ArrowUp size={17} /></button>}
