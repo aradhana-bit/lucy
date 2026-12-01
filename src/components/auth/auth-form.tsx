@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, Sparkles } from "lucide-react";
@@ -8,12 +8,13 @@ import { authClient } from "@/lib/auth/client";
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up" | "verify";
+  initialEmail?: string;
 };
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, initialEmail = "" }: AuthFormProps) {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [pending, setPending] = useState(false);
@@ -22,12 +23,6 @@ export function AuthForm({ mode }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
   const isVerify = mode === "verify";
 
-  useEffect(() => {
-    if (isVerify) {
-      const requestedEmail = new URLSearchParams(window.location.search).get("email");
-      if (requestedEmail) setEmail(requestedEmail);
-    }
-  }, [isVerify]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
