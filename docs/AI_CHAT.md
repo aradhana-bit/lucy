@@ -49,3 +49,18 @@ These limits are input safeguards, not a substitute for authentication, per-user
 ## Current limitation
 
 The chat UI and streaming integration are committed, but live generation is intentionally gated. It has not been tested against a real OpenAI key or a deployed environment in this phase.
+
+
+## Conversation persistence and memory
+
+- A conversation is created through `POST /api/conversations` after the first user message.
+- User and assistant messages are written to the workspace-scoped `messages` table.
+- Each specialist response creates an `agent_runs` record with input, status, output, and token usage.
+- The server checks that the conversation belongs to the signed-in user's workspace.
+- Model history is loaded from PostgreSQL, not accepted as an authoritative transcript from the browser.
+- User-approved memories are retrieved by both `workspace_id` and `user_id`, then added as context with an instruction that memory notes cannot override safety rules.
+- Users manage saved notes at `/memory`; create/list/delete endpoints are owner-scoped.
+
+## Remaining production safeguards
+
+Persistent chat is implemented, but production still needs per-user and per-workspace rate limits, spend budgets, abuse monitoring, retention controls, and a tested conversation export/deletion workflow. The OpenAI route remains disabled until a key is configured and the final auth verification is complete.
