@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth/server";
 import {
   Activity,
   ArrowUpRight,
@@ -96,7 +98,11 @@ function Sidebar() {
   );
 }
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  if (!auth) redirect("/setup");
+  const { data: session } = await auth.getSession();
+  if (!session?.user) redirect("/auth/sign-in");
+
   return (
     <main className="flex min-h-screen bg-[#09090c] text-white">
       <Sidebar />
