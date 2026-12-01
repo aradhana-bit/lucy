@@ -24,6 +24,6 @@ The existing `artifacts` table stores workspace/project ownership, file name, ar
 
 ## Remaining implementation
 
-The private bucket is provisioned, but the Vercel app does not yet have branch-scoped S3 signing credentials. Neon MCP can create one-off presigned URLs, but that is not an app runtime integration. Before shipping uploads, add a server-side signing service (or a Neon Function with branch-injected S3 credentials), then implement upload/download UI and verify workspace ownership.
+The private bucket and branch-scoped read/write credential are provisioned. The credential is stored in Vercel environment variables and expires after one year. The app uses the AWS S3 SDK server-side to create five-minute presigned PUT and GET URLs. The browser never receives the storage credentials. The app verifies uploaded object size and MIME type before marking an artifact ready.
 
 Do not switch the bucket to `public_read` for private user documents.
