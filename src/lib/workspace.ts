@@ -52,7 +52,10 @@ export async function ensureUserWorkspace(user: AuthUser): Promise<string> {
     throw new Error("Unable to resolve the user's workspace.");
   }
 
-  const agentProfiles = getAgentProfiles().map((agent) => ({
+  const profiles = getAgentProfiles();
+  const countRows = await sql`SELECT COUNT(*)::int AS count FROM agents WHERE workspace_id = ${workspaceId}::uuid`;
+  if ((countRows[0].count as number) < profiles.length) {
+  const agentProfiles = profiles.map((agent) => ({
     slug: agent.id,
     name: agent.name,
     specialty: agent.specialty,
@@ -66,6 +69,7 @@ export async function ensureUserWorkspace(user: AuthUser): Promise<string> {
     ON CONFLICT (workspace_id, slug) DO UPDATE
       SET name = EXCLUDED.name, specialty = EXCLUDED.specialty, description = EXCLUDED.description, instructions = EXCLUDED.instructions, updated_at = now()
   `;
+  }
 
   return workspaceId;
 }
