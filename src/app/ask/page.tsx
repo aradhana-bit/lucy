@@ -15,6 +15,7 @@ const suggestions = [
 
 export default function AskLucyPage() {
   const [input, setInput] = useState("");
+  const [agentId, setAgentId] = useState("lucy");
   const { messages, sendMessage, status, error, stop, setMessages } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
@@ -23,7 +24,7 @@ export default function AskLucyPage() {
   function sendCurrentMessage() {
     const text = input.trim();
     if (!text || busy) return;
-    sendMessage({ text });
+    sendMessage({ text }, { body: { agentId } });
     setInput("");
   }
 
@@ -40,7 +41,7 @@ export default function AskLucyPage() {
           <span className="flex size-9 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Sparkles size={18} /></span>
           <div><p className="text-sm font-semibold">Ask Lucy</p><p className="text-[11px] text-zinc-500">Your AI companion and workforce coordinator</p></div>
         </div>
-        <button onClick={() => setMessages([])} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button>
+        <div className="flex items-center gap-2"><select aria-label="Choose an AI specialist" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="max-w-36 rounded-lg border border-white/10 bg-[#141419] px-2 py-2 text-xs text-zinc-300 outline-none focus:border-violet-300/40 sm:max-w-none"><option value="lucy">Lucy · Coordinator</option><option value="product">Product</option><option value="research">Research</option><option value="developer">Developer</option><option value="designer">Designer</option><option value="marketing">Marketing</option><option value="finance">Finance</option><option value="legal">Legal</option><option value="qa">QA</option></select><button onClick={() => setMessages([])} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button></div>
       </header>
 
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 sm:px-8">
