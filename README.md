@@ -6,14 +6,16 @@ Lucy AI is being developed as an AI workforce platform with a central assistant,
 
 ## Technology
 
-- Next.js App Router
-- React and TypeScript
+- Next.js 16 App Router
+- React 19 and TypeScript
 - Tailwind CSS
 - Lucide React
+- Neon PostgreSQL and Managed Auth (Better Auth)
 - Vercel AI SDK with the OpenAI provider
+- Tailwind CSS and Lucide React
 - ESLint
 
-PostgreSQL architecture and a streaming AI chat foundation are in place. Authentication, database connectivity, chat persistence, and specialist-agent execution remain gated or in progress.
+Neon PostgreSQL and Managed Auth are provisioned. The app includes sign-up/sign-in flows, a protected dashboard, first-login workspace provisioning, a guarded streaming AI chat foundation, and specialist profiles.
 
 ## Requirements
 
@@ -77,9 +79,11 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 
 ## Project status
 
-- Workspace dashboard and initial PostgreSQL schema are committed on the development phase branch.
-- AI chat UI and a guarded OpenAI streaming route are implemented at `/ask` and `/api/chat`.
-- Nine instruction profiles (Lucy plus eight specialists) and a specialist directory are implemented at `/agents`.
-- The AI endpoint stays disabled by default until authentication and server-side session enforcement are complete.
-- Neon Managed Auth requires a confirmed project configuration and a Next.js/SDK compatibility decision.
-- Database migration execution, durable chat history, agent tools, and deployment verification are not yet complete.
+- Neon project `lucy-ai` is provisioned in AWS Singapore; the `lucy` database and Managed Auth are enabled.
+- Migrations `0001_initial_schema.sql` and `0002_auth_user_ids.sql` have been applied.
+- Email/password sign-up and sign-in routes are implemented; email OTP verification is required.
+- First sign-in creates a personal workspace and seeds Lucy plus eight specialist profiles.
+- AI chat UI and the authenticated OpenAI streaming endpoint are implemented at `/ask` and `/api/chat`.
+- Specialist directory is available at `/agents`; agent profiles are currently instruction-based, not autonomous tool workers.
+- AI generation remains disabled by default until the environment is configured and verification is complete.
+- Durable chat history, memory retrieval, CEO orchestration, task execution, file storage, and deployment verification remain in progress.
