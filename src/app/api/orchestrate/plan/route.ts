@@ -40,13 +40,13 @@ export async function POST(request: Request) {
     const sql = sqlClient;
     const rateRows = await sql`SELECT COUNT(*)::int AS count FROM agent_runs WHERE workspace_id = ${workspaceId}::uuid AND started_at > now() - interval '1 minute'`;
     if ((rateRows[0].count as number) >= 12) return Response.json({ error: "Lucy is receiving too many requests. Try again in a minute." }, { status: 429 });
+    const projects = await sql`SELECT id, name, description FROM projects WHERE id = ${body.projectId}::uuid AND workspace_id = ${workspaceId}::uuid LIMIT 1`;
+    if (!projects.length) return Response.json({ error: "Project not found." }, { status: 404 });
+    const project = projects[0];
     const lucyRows = await sql`SELECT id FROM agents WHERE workspace_id = ${workspaceId}::uuid AND slug = 'lucy' LIMIT 1`;
     if (!lucyRows.length) return Response.json({ error: "Lucy coordinator profile is not available." }, { status: 503 });
     const runRows = await sql`INSERT INTO agent_runs (workspace_id, agent_id, status, input, started_at) VALUES (${workspaceId}::uuid, ${lucyRows[0].id}::uuid, 'running', ${JSON.stringify({ idea, projectId: body.projectId })}::jsonb, now()) RETURNING id`;
     runId = runRows[0].id as string;
-    const projects = await sql`SELECT id, name, description FROM projects WHERE id = ${body.projectId}::uuid AND workspace_id = ${workspaceId}::uuid LIMIT 1`;
-    if (!projects.length) return Response.json({ error: "Project not found." }, { status: 404 });
-    const project = projects[0];
     const { output, usage } = await generateText({
       model: openai.responses(process.env.OPENAI_MODEL || "gpt-6-luna"),
       output: Output.object({ schema: planSchema }),
