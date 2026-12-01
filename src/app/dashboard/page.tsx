@@ -70,7 +70,7 @@ function Sidebar({ userName }: { userName: string }) {
         {links.map(({ label, icon: Icon, active }) => (
           <a key={label} href={label === "Overview" ? "/dashboard" : label === "Ask Lucy" ? "/ask" : label === "My agents" ? "/agents" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
             <Icon size={17} />{label}
-          </Link>
+          </a>
         ))}
       </nav>
       <div className="mt-9 flex items-center justify-between px-2">
