@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { ArrowLeft, ArrowUp, Bot, Plus, Sparkles, Square, WandSparkles } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const suggestions = [
   "Help me plan a new product from scratch",
@@ -20,6 +20,12 @@ export default function AskLucyPage() {
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    const requestedAgent = new URLSearchParams(window.location.search).get("agent");
+    const allowedAgents = ["lucy", "product", "research", "developer", "designer", "marketing", "finance", "legal", "qa"];
+    if (requestedAgent && allowedAgents.includes(requestedAgent)) setAgentId(requestedAgent);
+  }, []);
 
   function sendCurrentMessage() {
     const text = input.trim();
