@@ -88,6 +88,7 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 - Conversations and message history are persisted in PostgreSQL; chat uses database-owned history rather than trusting client-supplied transcripts.
 - User-approved memories can be added and deleted at `/memory` and are included in that user's AI context.
 - Projects and tasks can be created, assigned to specialist profiles, and updated at `/projects`.
+- Lucy can draft schema-validated specialist plans and create tasks only after the user explicitly approves them.
 - A private Neon Object Storage bucket is provisioned; the app-side signing/upload flow is still pending.
 - AI generation remains disabled by default until an OpenAI API key is configured and verified.
-- CEO plan generation, autonomous tool execution, file upload UI, full end-to-end auth verification, and production launch checks remain in progress.
+- Autonomous specialist tool execution, file upload UI, full end-to-end auth verification, and production launch checks remain in progress.
