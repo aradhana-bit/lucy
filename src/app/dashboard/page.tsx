@@ -63,7 +63,7 @@ function Sidebar() {
       <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Workspace</p>
       <nav className="space-y-1">
         {links.map(({ label, icon: Icon, active }) => (
-          <a key={label} href={label === "Overview" ? "/dashboard" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
+          <a key={label} href={label === "Overview" ? "/dashboard" : label === "Ask Lucy" ? "/ask" : "#"} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${active ? "bg-violet-400/10 text-violet-200" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"}`}>
             <Icon size={17} />{label}
           </a>
         ))}
@@ -124,7 +124,7 @@ export default function DashboardPage() {
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-200/15 bg-violet-200/[0.08] px-3 py-1 text-[11px] font-medium text-violet-200"><Sparkles size={13} /> YOUR AI WORKFORCE</div>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Big ideas need a great team.</h2>
                 <p className="mt-2 text-sm leading-6 text-zinc-400">Tell Lucy what you want to achieve. She'll help shape the plan and bring the right specialists into the work.</p>
-                <a href="#" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100">Start a conversation <ArrowUpRight size={14} /></a>
+                <a href="/ask" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-100">Start a conversation <ArrowUpRight size={14} /></a>
               </div>
               <div className="hidden size-36 items-center justify-center rounded-full border border-violet-200/10 bg-violet-200/[0.04] md:flex">
                 <div className="flex size-24 items-center justify-center rounded-full border border-violet-200/20 bg-violet-300/10 shadow-[0_0_70px_rgba(167,139,250,0.16)]"><Sparkles size={38} className="text-violet-200" /></div>
