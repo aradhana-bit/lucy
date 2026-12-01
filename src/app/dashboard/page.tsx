@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
+import { ensureUserWorkspace } from "@/lib/workspace";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import {
   Activity,
   ArrowUpRight,
@@ -39,7 +41,7 @@ const tasks = [
   { title: "Review onboarding experience", agent: "Designer", time: "Yesterday · 4:36 PM", state: "Completed", color: "text-emerald-300 bg-emerald-300/10" },
 ];
 
-function Sidebar() {
+function Sidebar({ userName }: { userName: string }) {
   const links = [
     { label: "Overview", icon: LayoutDashboard, active: true },
     { label: "Ask Lucy", icon: MessageSquare },
@@ -55,7 +57,7 @@ function Sidebar() {
           <Sparkles size={19} />
         </span>
         <span className="text-[17px] font-semibold tracking-tight text-white">Lucy<span className="text-violet-300">.</span></span>
-      </a>
+      </Link>
       <button className="mb-7 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-left">
         <span className="flex items-center gap-2.5">
           <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-400 to-fuchsia-500 text-xs font-bold text-white">A</span>
@@ -90,7 +92,7 @@ function Sidebar() {
         <a href="#" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-zinc-500 hover:text-white"><CircleHelp size={16} /> Help center</a>
         <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
           <span className="flex size-8 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-white">AA</span>
-          <span className="min-w-0"><span className="block truncate text-xs font-medium text-white">Aradhana</span><span className="block text-[11px] text-zinc-500">Workspace owner</span></span>
+          <span className="min-w-0"><span className="block truncate text-xs font-medium text-white">{userName}</span><span className="block text-[11px] text-zinc-500">Workspace owner</span></span>
           <MoreHorizontal size={16} className="ml-auto text-zinc-500" />
         </div>
       </div>
@@ -102,24 +104,27 @@ export default async function DashboardPage() {
   if (!auth) redirect("/setup");
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
+  if (!process.env.DATABASE_URL) redirect("/setup");
+  await ensureUserWorkspace({ id: session.user.id, email: session.user.email, name: session.user.name });
+  const userName = session.user.name || session.user.email;
 
   return (
     <main className="flex min-h-screen bg-[#09090c] text-white">
-      <Sidebar />
+      <Sidebar userName={userName} />
       <section className="min-w-0 flex-1">
         <header className="flex h-[72px] items-center justify-between border-b border-white/[0.07] px-5 sm:px-8">
           <div className="flex items-center gap-2 text-sm text-zinc-500"><Command size={15} /> <span>Workspace</span><span>/</span><span className="text-zinc-200">Overview</span></div>
           <div className="flex items-center gap-3">
             <button aria-label="Search" className="rounded-lg p-2 text-zinc-500 hover:bg-white/[0.05] hover:text-white"><Search size={17} /></button>
             <button className="hidden rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300 sm:block">What&apos;s new</button>
-            <span className="flex size-8 items-center justify-center rounded-full bg-violet-400/15 text-xs font-semibold text-violet-200">A</span>
+            <SignOutButton />
           </div>
         </header>
         <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="mb-2 text-sm text-zinc-500">Tuesday, December 1, 2026</p>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-[34px]">Good evening, Aradhana <span>✦</span></h1>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-[34px]">Good evening, {userName} <span>✦</span></h1>
               <p className="mt-2 text-sm text-zinc-500">Your workspace is ready. What should we make happen today?</p>
             </div>
             <button className="inline-flex w-fit items-center gap-2 rounded-xl bg-violet-300 px-4 py-2.5 text-sm font-semibold text-[#171020] shadow-lg shadow-violet-950/30 transition hover:bg-violet-200"><Plus size={16} /> New task</button>
