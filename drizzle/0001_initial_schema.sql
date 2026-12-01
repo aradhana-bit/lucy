@@ -113,7 +113,7 @@ CREATE TABLE tasks (
   CONSTRAINT tasks_project_workspace_fk FOREIGN KEY (workspace_id, project_id)
     REFERENCES projects(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT tasks_agent_workspace_fk FOREIGN KEY (workspace_id, assigned_agent_id)
-    REFERENCES agents(workspace_id, id) ON DELETE SET NULL
+    REFERENCES agents(workspace_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE agent_runs (
@@ -153,7 +153,7 @@ CREATE TABLE artifacts (
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
   project_id uuid,
   created_by uuid REFERENCES users(id) ON DELETE SET NULL,
-  agent_id uuid REFERENCES agents(id) ON DELETE SET NULL,
+  agent_id uuid,
   name text NOT NULL,
   kind artifact_kind NOT NULL DEFAULT 'other',
   storage_key text NOT NULL,
@@ -162,7 +162,9 @@ CREATE TABLE artifacts (
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT artifacts_project_workspace_fk FOREIGN KEY (workspace_id, project_id)
-    REFERENCES projects(workspace_id, id) ON DELETE CASCADE
+    REFERENCES projects(workspace_id, id) ON DELETE CASCADE,
+  CONSTRAINT artifacts_agent_workspace_fk FOREIGN KEY (workspace_id, agent_id)
+    REFERENCES agents(workspace_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE audit_logs (
