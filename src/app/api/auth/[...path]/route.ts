@@ -4,27 +4,10 @@ function unavailable() {
   return Response.json({ error: "Authentication is not configured on this deployment." }, { status: 503 });
 }
 
-export async function GET(request: Request) {
-  const handlers = auth?.handler();
-  return handlers ? handlers.GET(request) : unavailable();
-}
+const handlers = auth?.handler();
 
-export async function POST(request: Request) {
-  const handlers = auth?.handler();
-  return handlers ? handlers.POST(request) : unavailable();
-}
-
-export async function PUT(request: Request) {
-  const handlers = auth?.handler();
-  return handlers ? handlers.PUT(request) : unavailable();
-}
-
-export async function DELETE(request: Request) {
-  const handlers = auth?.handler();
-  return handlers ? handlers.DELETE(request) : unavailable();
-}
-
-export async function PATCH(request: Request) {
-  const handlers = auth?.handler();
-  return handlers ? handlers.PATCH(request) : unavailable();
-}
+export const GET = handlers?.GET ?? unavailable;
+export const POST = handlers?.POST ?? unavailable;
+export const PUT = handlers?.PUT ?? unavailable;
+export const DELETE = handlers?.DELETE ?? unavailable;
+export const PATCH = handlers?.PATCH ?? unavailable;
