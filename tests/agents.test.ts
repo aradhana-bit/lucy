@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAgentProfile, getAgentProfiles } from "@/lib/agents";
+import { getAgentProfile, getAgentProfiles } from "../src/lib/agents";
 
 describe("Lucy specialist profiles", () => {
   it("provides the coordinator and all eight specialists", () => {
