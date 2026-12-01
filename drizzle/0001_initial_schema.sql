@@ -83,16 +83,21 @@ CREATE TABLE conversations (
 
 CREATE TABLE messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  conversation_id uuid NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  workspace_id uuid NOT NULL,
+  conversation_id uuid NOT NULL,
   role message_role NOT NULL,
   content text NOT NULL,
-  agent_id uuid REFERENCES agents(id) ON DELETE SET NULL,
+  agent_id uuid,
   model_provider text,
   model_name text,
   token_input integer CHECK (token_input IS NULL OR token_input >= 0),
   token_output integer CHECK (token_output IS NULL OR token_output >= 0),
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT messages_conversation_workspace_fk FOREIGN KEY (workspace_id, conversation_id)
+    REFERENCES conversations(workspace_id, id) ON DELETE CASCADE,
+  CONSTRAINT messages_agent_workspace_fk FOREIGN KEY (workspace_id, agent_id)
+    REFERENCES agents(workspace_id, id) ON DELETE CASCADE
 );
 
 CREATE TABLE tasks (
@@ -113,15 +118,16 @@ CREATE TABLE tasks (
   CONSTRAINT tasks_project_workspace_fk FOREIGN KEY (workspace_id, project_id)
     REFERENCES projects(workspace_id, id) ON DELETE CASCADE,
   CONSTRAINT tasks_agent_workspace_fk FOREIGN KEY (workspace_id, assigned_agent_id)
-    REFERENCES agents(workspace_id, id) ON DELETE RESTRICT
+    REFERENCES agents(workspace_id, id) ON DELETE RESTRICT,
+  UNIQUE (workspace_id, id)
 );
 
 CREATE TABLE agent_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
   agent_id uuid NOT NULL,
-  task_id uuid REFERENCES tasks(id) ON DELETE SET NULL,
-  conversation_id uuid REFERENCES conversations(id) ON DELETE SET NULL,
+  task_id uuid,
+  conversation_id uuid,
   status agent_run_status NOT NULL DEFAULT 'queued',
   input jsonb NOT NULL DEFAULT '{}'::jsonb,
   output jsonb,
@@ -130,14 +136,18 @@ CREATE TABLE agent_runs (
   finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT agent_runs_agent_workspace_fk FOREIGN KEY (workspace_id, agent_id)
-    REFERENCES agents(workspace_id, id) ON DELETE CASCADE
+    REFERENCES agents(workspace_id, id) ON DELETE CASCADE,
+  CONSTRAINT agent_runs_task_workspace_fk FOREIGN KEY (workspace_id, task_id)
+    REFERENCES tasks(workspace_id, id) ON DELETE CASCADE,
+  CONSTRAINT agent_runs_conversation_workspace_fk FOREIGN KEY (workspace_id, conversation_id)
+    REFERENCES conversations(workspace_id, id) ON DELETE CASCADE
 );
 
 CREATE TABLE memories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
-  agent_id uuid REFERENCES agents(id) ON DELETE CASCADE,
+  user_id uuid,
+  agent_id uuid,
   content text NOT NULL,
   category text NOT NULL DEFAULT 'general',
   importance smallint NOT NULL DEFAULT 3 CHECK (importance BETWEEN 1 AND 5),
@@ -145,7 +155,11 @@ CREATE TABLE memories (
   expires_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (user_id IS NOT NULL OR agent_id IS NOT NULL)
+  CHECK (user_id IS NOT NULL OR agent_id IS NOT NULL),
+  CONSTRAINT memories_user_workspace_fk FOREIGN KEY (workspace_id, user_id)
+    REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE,
+  CONSTRAINT memories_agent_workspace_fk FOREIGN KEY (workspace_id, agent_id)
+    REFERENCES agents(workspace_id, id) ON DELETE CASCADE
 );
 
 CREATE TABLE artifacts (
