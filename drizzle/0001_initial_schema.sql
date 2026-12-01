@@ -13,7 +13,7 @@ CREATE TYPE agent_run_status AS ENUM ('queued', 'running', 'succeeded', 'failed'
 CREATE TYPE artifact_kind AS ENUM ('document', 'image', 'code', 'spreadsheet', 'other');
 
 CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  id text PRIMARY KEY DEFAULT gen_random_uuid()::text,
   email text NOT NULL UNIQUE,
   display_name text NOT NULL,
   avatar_url text,
@@ -25,14 +25,14 @@ CREATE TABLE workspaces (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   slug text NOT NULL UNIQUE,
-  owner_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  owner_id text NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE workspace_members (
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   role workspace_role NOT NULL DEFAULT 'member',
   joined_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id, user_id)
@@ -59,7 +59,7 @@ CREATE TABLE agents (
 CREATE TABLE projects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-  created_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_by text REFERENCES users(id) ON DELETE SET NULL,
   name text NOT NULL,
   description text,
   status project_status NOT NULL DEFAULT 'planning',
@@ -146,7 +146,7 @@ CREATE TABLE agent_runs (
 CREATE TABLE memories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-  user_id uuid,
+  user_id text,
   agent_id uuid,
   content text NOT NULL,
   category text NOT NULL DEFAULT 'general',
@@ -184,7 +184,7 @@ CREATE TABLE artifacts (
 CREATE TABLE audit_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
-  actor_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+  actor_user_id text REFERENCES users(id) ON DELETE SET NULL,
   action text NOT NULL,
   resource_type text NOT NULL,
   resource_id uuid,
@@ -196,7 +196,7 @@ CREATE INDEX workspace_members_user_idx ON workspace_members(user_id);
 CREATE INDEX agents_workspace_status_idx ON agents(workspace_id, status);
 CREATE INDEX projects_workspace_status_idx ON projects(workspace_id, status);
 CREATE INDEX conversations_workspace_updated_idx ON conversations(workspace_id, updated_at DESC);
-CREATE INDEX messages_conversation_created_idx ON messages(conversation_id, created_at);
+CREATE INDEX messages_conversation_created_idx ON messages(workspace_id, conversation_id, created_at);
 CREATE INDEX tasks_workspace_status_priority_idx ON tasks(workspace_id, status, priority);
 CREATE INDEX tasks_project_idx ON tasks(project_id) WHERE project_id IS NOT NULL;
 CREATE INDEX agent_runs_workspace_created_idx ON agent_runs(workspace_id, created_at DESC);
