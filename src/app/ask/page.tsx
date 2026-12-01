@@ -20,12 +20,16 @@ export default function AskLucyPage() {
   });
   const busy = status === "submitted" || status === "streaming";
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function sendCurrentMessage() {
     const text = input.trim();
     if (!text || busy) return;
     sendMessage({ text });
     setInput("");
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    sendCurrentMessage();
   }
 
   return (
@@ -67,7 +71,7 @@ export default function AskLucyPage() {
 
         <div className="sticky bottom-0 bg-gradient-to-t from-[#09090c] via-[#09090c] to-transparent pb-6 pt-5">
           <form onSubmit={submit} className="rounded-2xl border border-white/10 bg-[#141419] p-3 shadow-2xl shadow-black/30 focus-within:border-violet-300/30">
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(event as unknown as FormEvent<HTMLFormElement>); } }} placeholder="Message Lucy…" rows={2} maxLength={12000} className="max-h-40 min-h-14 w-full resize-y bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-zinc-600" />
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendCurrentMessage(); } }} placeholder="Message Lucy…" rows={2} maxLength={12000} className="max-h-40 min-h-14 w-full resize-y bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-zinc-600" />
             <div className="flex items-center justify-between px-1 pt-2">
               <span className="text-[10px] text-zinc-600">Enter to send · Shift + Enter for a new line</span>
               {busy ? <button type="button" onClick={stop} aria-label="Stop generating" className="flex size-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/15"><Square size={14} /></button> : <button type="submit" disabled={!input.trim()} aria-label="Send message" className="flex size-9 items-center justify-center rounded-xl bg-violet-300 text-[#171020] transition hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-40"><ArrowUp size={17} /></button>}
