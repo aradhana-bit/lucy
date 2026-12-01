@@ -92,3 +92,15 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 - Private file uploads, verification, signed downloads, and deletion are integrated with Neon Object Storage at `/files`.
 - AI generation remains disabled by default until an OpenAI API key is configured and verified.
 - Autonomous specialist write-tool execution, full end-to-end auth verification, and production launch checks remain in progress.
+
+
+## Project documentation
+
+- [Phase roadmap](docs/ROADMAP.md)
+- [Authentication and security](docs/AUTHENTICATION.md)
+- [Database architecture](docs/DATABASE.md)
+- [AI chat and memory](docs/AI_CHAT.md)
+- [Agent and task orchestration](docs/AGENTS.md)
+- [CEO orchestration](docs/ORCHESTRATION.md)
+- [Private files and storage](docs/FILES.md)
+- [Deployment and launch checklist](docs/DEPLOYMENT.md)
