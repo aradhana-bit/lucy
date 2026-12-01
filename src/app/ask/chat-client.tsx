@@ -1,10 +1,11 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowLeft, ArrowUp, Bot, Plus, Sparkles, Square, WandSparkles } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
 
 const suggestions = [
   "Help me plan a new product from scratch",
@@ -13,15 +14,26 @@ const suggestions = [
   "Review my project and suggest improvements",
 ];
 
-export function AskLucyClient({ initialAgentId }: { initialAgentId: string }) {
+export function AskLucyClient({ initialAgentId, initialConversationId }: { initialAgentId: string; initialConversationId: string | null }) {
+  const router = useRouter();
   const [input, setInput] = useState("");
   const [agentId, setAgentId] = useState(initialAgentId);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
   const [requestError, setRequestError] = useState("");
   const { messages, sendMessage, status, error, stop, setMessages } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    if (!initialConversationId) return;
+    let active = true;
+    fetch(`/api/conversations/${initialConversationId}`)
+      .then(async (response) => { if (!response.ok) throw new Error("Could not restore this conversation."); return response.json() as Promise<{ messages: UIMessage[] }>; })
+      .then((data) => { if (active) setMessages(data.messages); })
+      .catch((reason: unknown) => { if (active) setRequestError(reason instanceof Error ? reason.message : "Could not restore conversation."); });
+    return () => { active = false; };
+  }, [initialConversationId, setMessages]);
 
 
   async function sendCurrentMessage() {
@@ -61,7 +73,7 @@ export function AskLucyClient({ initialAgentId }: { initialAgentId: string }) {
           <span className="flex size-9 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Sparkles size={18} /></span>
           <div><p className="text-sm font-semibold">Ask Lucy</p><p className="text-[11px] text-zinc-500">Your AI companion and workforce coordinator</p></div>
         </div>
-        <div className="flex items-center gap-2"><select aria-label="Choose an AI specialist" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="max-w-36 rounded-lg border border-white/10 bg-[#141419] px-2 py-2 text-xs text-zinc-300 outline-none focus:border-violet-300/40 sm:max-w-none"><option value="lucy">Lucy · Coordinator</option><option value="product">Product</option><option value="research">Research</option><option value="developer">Developer</option><option value="designer">Designer</option><option value="marketing">Marketing</option><option value="finance">Finance</option><option value="legal">Legal</option><option value="qa">QA</option></select><button onClick={() => { setMessages([]); setConversationId(null); setRequestError(""); }} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button></div>
+        <div className="flex items-center gap-2"><select aria-label="Choose an AI specialist" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="max-w-36 rounded-lg border border-white/10 bg-[#141419] px-2 py-2 text-xs text-zinc-300 outline-none focus:border-violet-300/40 sm:max-w-none"><option value="lucy">Lucy · Coordinator</option><option value="product">Product</option><option value="research">Research</option><option value="developer">Developer</option><option value="designer">Designer</option><option value="marketing">Marketing</option><option value="finance">Finance</option><option value="legal">Legal</option><option value="qa">QA</option></select><button onClick={() => { setMessages([]); setConversationId(null); setRequestError(""); router.replace("/ask"); }} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-400 transition hover:bg-white/[0.05] hover:text-white"><Plus size={14} /> New chat</button></div>
       </header>
 
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 sm:px-8">
