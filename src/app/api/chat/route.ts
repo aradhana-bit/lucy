@@ -34,8 +34,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 40) {
-    return Response.json({ error: "Send between 1 and 40 conversation messages." }, { status: 400 });
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 200) {
+    return Response.json({ error: "Send between 1 and 200 conversation messages." }, { status: 400 });
   }
 
   const latestMessage = body.messages[body.messages.length - 1];
