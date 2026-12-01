@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bot, BriefcaseBusiness, Code2, Compass, Palette, Scale, Search, ShieldCheck, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import { ArrowUpRight, Bot, BriefcaseBusiness, Code2, Palette, Scale, Search, ShieldCheck, Sparkles, TrendingUp, Wallet } from "lucide-react";
 import Link from "next/link";
 import { getAgentProfiles } from "@/lib/agents";
 
