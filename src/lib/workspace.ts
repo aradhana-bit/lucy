@@ -52,27 +52,20 @@ export async function ensureUserWorkspace(user: AuthUser): Promise<string> {
     throw new Error("Unable to resolve the user's workspace.");
   }
 
-  for (const agent of getAgentProfiles()) {
-    await sql`
-      INSERT INTO agents (workspace_id, name, slug, specialty, description, instructions, model_provider, model_name)
-      VALUES (
-        ${workspaceId},
-        ${agent.name},
-        ${agent.id},
-        ${agent.specialty},
-        ${agent.description},
-        ${agent.instructions},
-        'openai',
-        ${process.env.OPENAI_MODEL || "gpt-6-luna"}
-      )
-      ON CONFLICT (workspace_id, slug) DO UPDATE
-        SET name = EXCLUDED.name,
-            specialty = EXCLUDED.specialty,
-            description = EXCLUDED.description,
-            instructions = EXCLUDED.instructions,
-            updated_at = now()
-    `;
-  }
+  const agentProfiles = getAgentProfiles().map((agent) => ({
+    slug: agent.id,
+    name: agent.name,
+    specialty: agent.specialty,
+    description: agent.description,
+    instructions: agent.instructions,
+  }));
+  await sql`
+    INSERT INTO agents (workspace_id, name, slug, specialty, description, instructions, model_provider, model_name)
+    SELECT ${workspaceId}::uuid, profile.name, profile.slug, profile.specialty, profile.description, profile.instructions, 'openai', ${process.env.OPENAI_MODEL || "gpt-6-luna"}
+    FROM jsonb_to_recordset(${JSON.stringify(agentProfiles)}::jsonb) AS profile(slug text, name text, specialty text, description text, instructions text)
+    ON CONFLICT (workspace_id, slug) DO UPDATE
+      SET name = EXCLUDED.name, specialty = EXCLUDED.specialty, description = EXCLUDED.description, instructions = EXCLUDED.instructions, updated_at = now()
+  `;
 
   return workspaceId;
 }
