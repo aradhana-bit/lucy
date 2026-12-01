@@ -2,7 +2,7 @@
 
 ## Decision
 
-Lucy uses PostgreSQL as its relational system of record. Neon is the planned managed PostgreSQL host; the application is not connected to a live database in this phase.
+Lucy uses PostgreSQL as its relational system of record. A dedicated Neon Free-plan project (`lucy-ai`) has been provisioned in AWS Singapore. Its `lucy` database is connected to Neon Managed Auth. The application uses the pooled connection string for normal traffic and the direct connection string for migrations.
 
 Schema changes are versioned SQL migrations under `drizzle/` (migration SQL is the source of truth for this foundation). Use a **direct, unpooled** Neon connection for migrations and a pooled connection for application traffic.
 

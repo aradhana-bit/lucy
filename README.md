@@ -6,13 +6,16 @@ Lucy AI is being developed as an AI workforce platform with a central assistant,
 
 ## Technology
 
-- Next.js App Router
-- React and TypeScript
+- Next.js 16 App Router
+- React 19 and TypeScript
 - Tailwind CSS
 - Lucide React
+- Neon PostgreSQL and Managed Auth (Better Auth)
+- Vercel AI SDK with the OpenAI provider
+- Tailwind CSS and Lucide React
 - ESLint
 
-Database, authentication, and AI provider integrations will be added in their dedicated development phases.
+Neon PostgreSQL and Managed Auth are provisioned. The app includes sign-up/sign-in flows, a protected dashboard, first-login workspace provisioning, a guarded streaming AI chat foundation, and specialist profiles.
 
 ## Requirements
 
@@ -76,4 +79,28 @@ Copy `.env.example` to `.env.local` and add credentials only when the correspond
 
 ## Project status
 
-The repository currently contains the initial application scaffold. Authentication, persistent storage, AI chat, and agent execution are planned for subsequent development phases.
+- Neon project `lucy-ai` is provisioned in AWS Singapore; the `lucy` database and Managed Auth are enabled.
+- Migrations `0001_initial_schema.sql` and `0002_auth_user_ids.sql` have been applied.
+- Email/password sign-up and sign-in routes are implemented; email OTP verification is required.
+- First sign-in creates a personal workspace and seeds Lucy plus eight specialist profiles.
+- AI chat UI and the authenticated OpenAI streaming endpoint are implemented at `/ask` and `/api/chat`.
+- Specialist directory is available at `/agents`; profiles are currently instruction-based and run records are persisted.
+- Conversations and message history are persisted in PostgreSQL; chat uses database-owned history rather than trusting client-supplied transcripts.
+- User-approved memories can be added and deleted at `/memory` and are included in that user's AI context.
+- Projects and tasks can be created, assigned to specialist profiles, and updated at `/projects`.
+- Lucy can draft schema-validated specialist plans and create tasks only after the user explicitly approves them.
+- Private file uploads, verification, signed downloads, and deletion are integrated with Neon Object Storage at `/files`.
+- AI generation remains disabled by default until an OpenAI API key is configured and verified.
+- Autonomous specialist write-tool execution, full end-to-end auth verification, and production launch checks remain in progress.
+
+
+## Project documentation
+
+- [Phase roadmap](docs/ROADMAP.md)
+- [Authentication and security](docs/AUTHENTICATION.md)
+- [Database architecture](docs/DATABASE.md)
+- [AI chat and memory](docs/AI_CHAT.md)
+- [Agent and task orchestration](docs/AGENTS.md)
+- [CEO orchestration](docs/ORCHESTRATION.md)
+- [Private files and storage](docs/FILES.md)
+- [Deployment and launch checklist](docs/DEPLOYMENT.md)

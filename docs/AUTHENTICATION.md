@@ -1,27 +1,23 @@
 # Lucy AI — Authentication & Security
 
-## Provider decision
+## Provider and infrastructure
 
-Lucy has no existing identity provider. The planned provider is **Neon Managed Auth (Better Auth)** so authentication remains integrated with the planned PostgreSQL host and does not require a separate paid identity product.
+Lucy uses Neon Managed Auth (Better Auth) on its dedicated Neon project. The project is in AWS Singapore (`aws-ap-southeast-1`), on the Free plan, with a separate `lucy` database. Managed Auth is enabled on the default `main` branch.
 
-This is an architecture decision, not a claim that authentication is live. The Neon project has not yet been selected/configured in this repository, the Phase 3 SQL migration has not been applied, and no Managed Auth endpoint is available to test.
+Email/password sign-up and sign-in are enabled. New accounts must verify their email with an OTP before signing in. Password reset revokes existing sessions. Neon's shared SMTP sender is configured for development; production branding and custom SMTP remain deployment tasks.
 
-## Compatibility gate
+## Application integration
 
-The app currently uses Next.js 15.5.x. The current `@neon/auth/next/server` integration documents an optional Next.js peer requirement of Next.js 16 or newer. Do not install the Next-specific adapter or add middleware until the app's Next.js version and the installed SDK peer requirements are reconciled.
+- The application has been upgraded to Next.js 16 to use the supported Neon Next.js adapter.
+- `src/lib/auth/server.ts` initializes the server auth client only when both server environment values exist.
+- `src/lib/auth/client.ts` provides the same-origin browser client.
+- `/api/auth/[...path]` forwards the Managed Auth handler.
+- `proxy.ts` protects application routes and keeps the landing page public.
+- `/auth/sign-in` and `/auth/sign-up` provide email/password flows.
+- The dashboard verifies the session server-side and provisions a personal workspace on first sign-in.
+- The AI route checks the server-side session before processing requests.
 
-Do not silently upgrade the framework as part of an authentication change. First confirm the deployment runtime and run the existing build/typecheck after any framework upgrade.
-
-## Planned authentication flows
-
-- Email and password sign-up.
-- Email and password sign-in.
-- Sign-out.
-- Session restoration after page reload.
-- Password reset and email verification.
-- Protected dashboard routes.
-- Server-side session checks for every protected API route and server action.
-- Safe post-login redirects; never trust an arbitrary external `redirectTo` URL.
+The server cookie secret is intentionally not committed. Add it to local and deployment environments.
 
 ## Authorization model
 
@@ -35,26 +31,32 @@ Authentication answers who the user is. Authorization decides what that user may
 - Do not expose database credentials, auth secrets, provider tokens, or raw session data to the browser.
 - Keep audit events free of passwords, tokens, and other secrets.
 
-## Required environment
+## Environment
 
-The values below are placeholders. Obtain actual values from the selected Neon branch and generate the cookie secret locally. Never commit real credentials.
+Copy `.env.example` to `.env.local` and configure:
 
-- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth URL.
-- `NEON_AUTH_COOKIE_SECRET`: random secret of at least 32 characters.
-- `DATABASE_URL`: pooled application connection string, added when the database is provisioned.
-- `DATABASE_URL_UNPOOLED`: direct connection string for migrations only, added when the database is provisioned.
+- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth URL (already populated in the template).
+- `NEON_AUTH_COOKIE_SECRET`: generate with `openssl rand -base64 32`; never commit it.
+- `DATABASE_URL`: pooled application connection string from the Lucy Neon project.
+- `DATABASE_URL_UNPOOLED`: direct connection string for migrations only.
+- `OPENAI_API_KEY`: server-side OpenAI key; do not use a `NEXT_PUBLIC_` prefix.
+- `LUCY_AI_ENABLED`: keep `false` until all auth and abuse controls are verified.
 
-## Enablement checklist
+Never paste secrets into source files, commit them, or expose them to the browser.
 
-1. Select/create the Neon project and confirm its region is supported by Neon Auth.
-2. Keep any existing project security controls; Managed Auth cannot be enabled on projects using IP Allow or Private Networking.
-3. Enable Managed Auth on the intended database branch.
-4. Add local, preview, and production app origins to the Auth trusted-domain allowlist.
-5. Reconcile the Next.js 15 / Next.js 16 SDK compatibility gate.
-6. Implement the auth client, server handler, route protection, and server-side authorization checks.
-7. Test sign-up, sign-in, sign-out, reload/session restoration, wrong-password handling, password reset, and direct unauthenticated API access.
-8. Configure custom SMTP before production if branded verification/reset emails are required.
+## Verification checklist
+
+- [ ] Configure local and deployment environment variables.
+- [ ] Add the local and production application origins to Neon Auth trusted domains.
+- [ ] Sign up a new account and verify the email OTP.
+- [ ] Sign in and confirm a personal workspace and nine agent profiles are created.
+- [ ] Reload and confirm the session persists.
+- [ ] Sign out and confirm protected routes redirect to sign-in.
+- [ ] Confirm direct unauthenticated requests to `/api/chat` return 401.
+- [ ] Confirm an authenticated request is still rejected while `LUCY_AI_ENABLED=false`.
+- [ ] Configure production SMTP before launch.
+- [ ] Test password reset and session revocation.
 
 ## Current status
 
-Phase 4 architecture and security requirements are documented. No live sign-up or sign-in flow is claimed until the provider is enabled, the app integration is implemented, and the verification checklist passes.
+Neon infrastructure and Managed Auth are provisioned. Application auth routes, forms, route protection, server-side session checks, and first-login workspace provisioning are committed. End-to-end sign-up/sign-in still needs to be verified against the deployed/local environment after the cookie secret and database connection string are configured.

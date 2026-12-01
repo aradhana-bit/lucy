@@ -1,4 +1,5 @@
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -6,12 +7,12 @@ export default function Home() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.18),transparent_55%)]" />
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col px-6">
         <header className="flex h-20 items-center justify-between border-b border-white/10">
-          <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
+          <Link href="/" className="flex items-center gap-3 font-semibold tracking-tight">
             <span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
               <Sparkles size={19} />
             </span>
             <span className="text-lg">Lucy AI</span>
-          </a>
+          </Link>
           <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">
             Development workspace
           </span>
