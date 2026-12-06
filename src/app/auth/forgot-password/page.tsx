@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Mail, Sparkles } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 
 export default function ForgotPasswordPage(){
+  const router=useRouter();
   const [email,setEmail]=useState("");
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
@@ -14,7 +16,7 @@ export default function ForgotPasswordPage(){
     try{
       const result=await authClient.emailOtp.requestPasswordReset({email});
       if(result.error)setError(result.error.message||"Could not start password reset.");
-      else window.location.assign("/auth/reset-password?email="+encodeURIComponent(email));
+      else router.push("/auth/reset-password?email="+encodeURIComponent(email));
     }catch(err){setError(err instanceof Error?err.message:"Could not start password reset.");}
     setLoading(false);
   }
