@@ -73,12 +73,15 @@ export async function ensureWorkspaceForUser(user: AppUser): Promise<Workspace> 
       );
     }
 
-    for (const [name, specialty, description, instructions] of defaultAgents) {
-      const agentSlug = slugify(name);
-      await client.query(
-        "INSERT INTO agents (workspace_id, name, slug, specialty, description, instructions) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (workspace_id, slug) DO NOTHING",
-        [workspace.id, name, agentSlug, specialty, description, instructions],
-      );
+    const agentCount = await client.query("SELECT COUNT(*)::int AS count FROM agents WHERE workspace_id = $1", [workspace.id]);
+    if (agentCount.rows[0].count < defaultAgents.length) {
+      for (const [name, specialty, description, instructions] of defaultAgents) {
+        const agentSlug = slugify(name);
+        await client.query(
+          "INSERT INTO agents (workspace_id, name, slug, specialty, description, instructions) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (workspace_id, slug) DO NOTHING",
+          [workspace.id, name, agentSlug, specialty, description, instructions],
+        );
+      }
     }
 
     await client.query("COMMIT");
