@@ -50,7 +50,7 @@ export function AppShell({ children, user, workspaceName }: { children: React.Re
         <p className="mt-2 text-xs leading-5 text-zinc-500">Lucy is evolving. Some AI capabilities are still being connected.</p>
       </div>
       <div className="mt-4 flex items-center gap-3 border-t border-white/[0.07] pt-4">
-        <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-400/15 text-sm font-semibold text-violet-200">{user.image ? <img src={user.image} alt="" className="size-full object-cover" /> : user.name.slice(0, 1).toUpperCase()}</span>
+        <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-400/15 text-sm font-semibold text-violet-200">{user.name.slice(0, 1).toUpperCase()}</span>
         <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-white">{user.name}</span><span className="block truncate text-[11px] text-zinc-500">{user.email}</span></span>
         <button onClick={signOut} disabled={signingOut} aria-label="Sign out" className="rounded-lg p-2 text-zinc-500 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"><LogOut size={16} /></button>
       </div>
