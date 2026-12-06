@@ -1,60 +1,70 @@
 # Lucy AI — Authentication & Security
 
-## Provider decision
+## Provider
 
-Lucy has no existing identity provider. The planned provider is **Neon Managed Auth (Better Auth)** so authentication remains integrated with the planned PostgreSQL host and does not require a separate paid identity product.
+Lucy uses **Neon Managed Auth (Better Auth)**. The Lucy Neon project already has Managed Auth provisioned on its main branch. Email/password authentication, email verification by OTP, and password reset by OTP are enabled in the provider configuration.
 
-This is an architecture decision, not a claim that authentication is live. The Neon project has not yet been selected/configured in this repository, the Phase 3 SQL migration has not been applied, and no Managed Auth endpoint is available to test.
+The application uses:
+- `@neon/auth` browser client
+- `createNeonAuth` server integration
+- `/api/auth/[...path]` auth proxy
+- Next.js 16 `proxy.ts` route protection
+- Server-side `auth.getSession()` checks in every application data API
 
-## Compatibility gate
+## Implemented account flows
 
-The app currently uses Next.js 15.5.x. The current `@neon/auth/next/server` integration documents an optional Next.js peer requirement of Next.js 16 or newer. Do not install the Next-specific adapter or add middleware until the app's Next.js version and the installed SDK peer requirements are reconciled.
+- Email/password sign-up
+- Email/password sign-in
+- Email verification OTP screen
+- Resend verification code
+- Password reset OTP request
+- Password reset with OTP
+- Sign-out
+- Protected workspace routes
+- Server-side session checks for project, task, agent, conversation, and chat APIs
 
-Do not silently upgrade the framework as part of an authentication change. First confirm the deployment runtime and run the existing build/typecheck after any framework upgrade.
+These flows are implemented in the repository but still require end-to-end testing with a real account and mailbox before they should be described as production-verified.
 
-## Planned authentication flows
+## Environment
 
-- Email and password sign-up.
-- Email and password sign-in.
-- Sign-out.
-- Session restoration after page reload.
-- Password reset and email verification.
-- Protected dashboard routes.
-- Server-side session checks for every protected API route and server action.
-- Safe post-login redirects; never trust an arbitrary external `redirectTo` URL.
+The Vercel project is configured with server-side environment variables for:
+- `NEON_AUTH_BASE_URL`
+- `NEON_AUTH_COOKIE_SECRET`
+- `DATABASE_URL`
+
+Local development requires the same values in `.env.local`. The cookie secret must be at least 32 characters. Never commit or expose these values.
+
+The production Vercel origin `https://lucy-ai-lovat.vercel.app` has been added to Neon Auth's trusted origins. Add any additional production or preview origin before testing OAuth or redirects from that domain.
 
 ## Authorization model
 
-Authentication answers who the user is. Authorization decides what that user may access.
+Authentication answers who the user is. Authorization decides what they may access.
 
-- A user may access a workspace only through a matching `workspace_members` row.
-- Workspace roles are `owner`, `admin`, and `member`.
-- Every workspace-owned read and mutation must scope by the authenticated user's membership and the requested `workspace_id`.
-- Never trust a workspace ID, role, user ID, or agent ID supplied by the browser without checking it server-side.
-- Deny by default. Return 401 for no valid session and 403 for an authenticated user without permission.
-- Do not expose database credentials, auth secrets, provider tokens, or raw session data to the browser.
-- Keep audit events free of passwords, tokens, and other secrets.
+- The server resolves the signed-in Neon Auth user.
+- Lucy provisions or retrieves that user's workspace.
+- Every workspace-owned query uses the server-resolved `workspace_id`.
+- Every resource mutation checks both resource ID and workspace ID.
+- The browser cannot select another user's workspace by sending an arbitrary workspace ID.
+- Return 401 when there is no session and 404 when a resource is not present in the current workspace.
 
-## Required environment
+Database access remains server-side. Do not expose the database connection string to browser code.
 
-The values below are placeholders. Obtain actual values from the selected Neon branch and generate the cookie secret locally. Never commit real credentials.
+## OAuth
 
-- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth URL.
-- `NEON_AUTH_COOKIE_SECRET`: random secret of at least 32 characters.
-- `DATABASE_URL`: pooled application connection string, added when the database is provisioned.
-- `DATABASE_URL_UNPOOLED`: direct connection string for migrations only, added when the database is provisioned.
+Google is present in the Neon Auth provider configuration using Neon's shared credentials. Those credentials are intended for development and pre-production testing. The Lucy sign-in UI currently focuses on email/password until a dedicated production Google OAuth application is configured.
 
-## Enablement checklist
+## Production checklist
 
-1. Select/create the Neon project and confirm its region is supported by Neon Auth.
-2. Keep any existing project security controls; Managed Auth cannot be enabled on projects using IP Allow or Private Networking.
-3. Enable Managed Auth on the intended database branch.
-4. Add local, preview, and production app origins to the Auth trusted-domain allowlist.
-5. Reconcile the Next.js 15 / Next.js 16 SDK compatibility gate.
-6. Implement the auth client, server handler, route protection, and server-side authorization checks.
-7. Test sign-up, sign-in, sign-out, reload/session restoration, wrong-password handling, password reset, and direct unauthenticated API access.
-8. Configure custom SMTP before production if branded verification/reset emails are required.
+- [ ] Test sign-up with a real mailbox and verify the OTP.
+- [ ] Test sign-in, sign-out, and session persistence after reload.
+- [ ] Test password reset OTP and password change.
+- [ ] Confirm unauthenticated direct API requests return 401.
+- [ ] Test cross-workspace access attempts and confirm they cannot read or mutate data.
+- [ ] Configure a branded SMTP provider for production emails.
+- [ ] Configure a dedicated OAuth app before exposing social sign-in.
+- [ ] Add automated auth and authorization tests.
+- [ ] Review retention and deletion requirements for user data and conversations.
 
 ## Current status
 
-Phase 4 architecture and security requirements are documented. No live sign-up or sign-in flow is claimed until the provider is enabled, the app integration is implemented, and the verification checklist passes.
+The provider and application integration are in place. The remaining work is end-to-end verification, production email branding, and automated security tests.
