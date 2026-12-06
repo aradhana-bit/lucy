@@ -33,5 +33,6 @@ export async function POST(request: Request) {
     "INSERT INTO tasks (workspace_id, project_id, created_by, title, description, status, priority) VALUES ($1, $2, $3, $4, $5, 'todo', $6) RETURNING id, title, description, status, priority, project_id, created_at, updated_at",
     [context.workspace.id, projectId, context.user.id, title, description || null, priority],
   );
-  return Response.json({ task: { ...result.rows[0], project_name: null, agent_name: null } }, { status: 201 });
+  const project = projectId ? await pool.query("SELECT name FROM projects WHERE id = $1 AND workspace_id = $2", [projectId, context.workspace.id]) : null;
+  return Response.json({ task: { ...result.rows[0], project_name: project?.rows[0]?.name || null, agent_name: null } }, { status: 201 });
 }
