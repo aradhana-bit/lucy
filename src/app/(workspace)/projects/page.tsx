@@ -16,7 +16,6 @@ export default function ProjectsPage() {
   const [description,setDescription] = useState("");
 
   async function load() {
-    setLoading(true);
     const response = await fetch("/api/projects");
     const data = await response.json();
     if (!response.ok) setError(data.error || "Could not load projects.");
