@@ -15,15 +15,16 @@ export default function ProjectsPage() {
   const [name,setName] = useState("");
   const [description,setDescription] = useState("");
 
-  async function load() {
-    const response = await fetch("/api/projects");
-    const data = await response.json();
-    if (!response.ok) setError(data.error || "Could not load projects.");
-    else setProjects(data.projects || []);
-    setLoading(false);
-  }
-
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/projects").then(async response => ({ ok: response.ok, data: await response.json() })).then(({ok,data}) => {
+      if (!active) return;
+      if (!ok) setError(data.error || "Could not load projects.");
+      else setProjects(data.projects || []);
+      setLoading(false);
+    }).catch(() => { if (active) { setError("Could not load projects."); setLoading(false); } });
+    return () => { active = false; };
+  }, []);
 
   async function createProject(event: React.FormEvent) {
     event.preventDefault();
