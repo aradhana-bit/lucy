@@ -44,7 +44,7 @@ export default function ChatPage(){
     setConversations(current=>current.filter(conversation=>conversation.id!==id));
     if(activeId===id){setActiveId("");setMessages([]);}
   }
-  useEffect(()=>{loadConversations();},[]);
+  useEffect(()=>{let active=true;fetch("/api/conversations").then(async response=>({ok:response.ok,data:await response.json()})).then(({ok,data})=>{if(!active)return;if(ok)setConversations(data.conversations||[]);else setError(data.error||"Could not load conversations.");setLoading(false);}).catch(()=>{if(active){setError("Could not load conversations.");setLoading(false);}});return ()=>{active=false;};},[]);
   useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages]);
 
   async function sendMessage(event:React.FormEvent){
