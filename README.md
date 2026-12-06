@@ -2,18 +2,19 @@
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:160D25,45:5B3A91,100:160D25&text=LUCY%20AI&fontColor=F5F0FF&fontSize=62&fontAlignY=38&desc=The%20AI%20Workforce%20That%20Builds%20Your%20Business&descAlignY=58&descSize=15&animation=fadeIn"/>
 
-<p><strong>One workspace. A team of AI specialists. A better way to get work done.</strong></p>
+<p><strong>One workspace for your ideas, projects, tasks, and specialist AI team.</strong></p>
 
 <p>
-<img src="https://img.shields.io/badge/Status-Active%20Development-8B5CF6?style=for-the-badge" alt="Project status"/>
-<img src="https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js" alt="Next.js"/>
+<img src="https://img.shields.io/badge/Status-Early%20Access-8B5CF6?style=for-the-badge" alt="Early access"/>
+<img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js"/>
 <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript"/>
+<img src="https://img.shields.io/badge/Database-Neon%20PostgreSQL-00E599?style=for-the-badge&logo=postgresql" alt="Neon PostgreSQL"/>
 </p>
 
 <p>
-<a href="https://github.com/aradhana-bit/lucy">Repository</a> ·
-<a href="https://github.com/aradhana-bit">Developer</a> ·
-<a href="https://github.com/aradhana-bit/lucy/issues">Report an issue</a>
+<a href="https://lucy-ai-lovat.vercel.app">Open Lucy AI</a> ·
+<a href="https://github.com/aradhana-bit/lucy/issues">Report an issue</a> ·
+<a href="https://github.com/aradhana-bit">Developer</a>
 </p>
 
 </div>
@@ -22,94 +23,124 @@
 
 ## Overview
 
-**Lucy AI** is an AI workforce platform in development. Its goal is to bring a central AI assistant, specialized role-based agents, and project work into one organized workspace.
+**Lucy AI** is an early-access AI workforce workspace. It brings project planning, task management, specialist role configuration, and an assistant experience into one application.
 
-The current repository contains a Next.js application foundation, a landing page, a dashboard UI prototype, and a documented PostgreSQL schema foundation. Core backend integrations are planned and are not represented as production-ready features.
+The product is being built around a central assistant and a team of focused specialists. The current application already includes account flows, protected workspace pages, persistent project and task management, and saved agent profiles. Model-backed chat and agent execution are implemented as optional server routes, but remain disabled until an AI provider is deliberately configured.
 
-## Product vision
+## Product areas
 
-Lucy is being designed around a central assistant and a team of specialist agents:
-
-| Agent | Intended responsibility |
+| Area | Current implementation |
 | --- | --- |
-| CEO | Coordinates goals and overall direction |
-| Product | Product planning and prioritization |
-| Research | Research and analysis |
-| Developer | Software development |
-| Designer | User experience and visual design |
-| Marketing | Marketing strategy and growth |
-| Finance | Financial planning and analysis |
-| Legal | Legal and risk review |
-| QA | Quality checks and testing |
+| Landing page | Product overview and account entry points |
+| Accounts | Neon Managed Auth email/password sign-up and sign-in UI |
+| Email verification | OTP verification screen |
+| Password recovery | Email OTP reset flow |
+| Protected workspace | Session-protected application routes |
+| Workspace provisioning | Creates a personal workspace and default specialist roles after first sign-in |
+| Projects | Create, list, and update project status |
+| Tasks | Create, list, update status and priority, and delete tasks |
+| AI team | View, create, pause, and archive specialist profiles |
+| Specialist execution | Server endpoint and run history support; requires an enabled model provider |
+| Lucy chat | Conversation storage and chat UI; requires an enabled model provider |
+| Settings | Account and workspace information |
+| Health check | Database connectivity endpoint |
 
-These roles describe the planned product direction. Live autonomous agent execution is not implemented yet.
+## Specialist roles
 
-## Current implementation
+A new workspace is seeded with these role profiles:
 
-| Area | Current state |
-| --- | --- |
-| Next.js application foundation | Implemented |
-| Landing page | Implemented |
-| Dashboard UI prototype | Implemented with sample display data |
-| Specialist agent presentation | Static UI prototype |
-| PostgreSQL schema design | Initial SQL migration prepared |
-| Authentication | Planned; not connected |
-| Live database connection | Not configured |
-| AI chat and model integration | Planned |
-| Agent execution and orchestration | Planned |
-| Persistent projects and tasks | Planned |
+- **CEO** — goals, priorities, and coordination
+- **Product** — product planning and requirements
+- **Research** — research and analysis
+- **Developer** — software engineering
+- **Designer** — UX and visual design
+- **Marketing** — positioning and growth
+- **Finance** — budgeting and cost analysis
+- **Legal** — issue spotting and review preparation
+- **QA** — test planning and quality checks
+
+Agent profiles and instructions are stored per workspace. Their model-backed execution is disabled until a provider is configured.
 
 ## Technology stack
 
-**Frontend:** Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Lucide React.
+**Application**
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Lucide React
 
-**Database foundation:** PostgreSQL schema design, Drizzle SQL migration files, Neon planned as the managed PostgreSQL host.
+**Authentication**
+- Neon Managed Auth
+- Better Auth client APIs through `@neon/auth`
+- Email/password with OTP verification and password reset
 
-**Developer tools:** npm, ESLint, TypeScript.
+**Database**
+- Neon PostgreSQL
+- `pg` connection pool
+- Server-side parameterized SQL queries
+
+**AI integration**
+- OpenAI-compatible Chat Completions API
+- Optional Vercel AI Gateway support
+- Server-only provider credentials
 
 ## Application architecture
 
-The intended high-level architecture is:
-
 ```mermaid
 flowchart TD
-    U[User] --> W[Lucy Web Application]
-    W --> UI[Landing Page and Dashboard]
-    W --> A[Application API - Planned]
-    A --> AUTH[Authentication - Planned]
-    A --> DB[(PostgreSQL - Planned)]
-    A --> AI[AI Provider - Planned]
-    AI --> AG[Specialist Agents - Planned]
-    AG --> TASK[Projects and Tasks - Planned]
-    DB --> DATA[Workspace Data]
+    U[User] --> UI[Lucy Next.js Application]
+    UI --> AUTH[Neon Managed Auth]
+    UI --> P[Protected Workspace Pages]
+    P --> API[Authenticated Route Handlers]
+    API --> DB[(Neon PostgreSQL)]
+    API --> AI[Optional AI Provider]
+    AI --> CHAT[Lucy Chat]
+    AI --> AG[Specialist Agent Runs]
+    DB --> W[Workspace, Projects, Tasks, Agents]
+    DB --> C[Conversations and Messages]
 ```
 
-The diagram shows the target architecture. Only the frontend foundation and initial database schema design currently exist; the planned services are not yet connected.
+The database is accessed only from server-side route handlers and server components. Workspace-owned queries are scoped to the authenticated user's workspace.
 
 ## Project structure
 
 ```text
 lucy/
 ├── docs/
+│   ├── API.md
 │   ├── AUTHENTICATION.md
 │   └── DATABASE.md
 ├── drizzle/
 │   └── 0001_initial_schema.sql
-├── public/
 ├── src/
 │   ├── app/
-│   │   ├── dashboard/
-│   │   │   └── page.tsx
+│   │   ├── (workspace)/
+│   │   │   ├── agents/
+│   │   │   ├── chat/
+│   │   │   ├── dashboard/
+│   │   │   ├── projects/
+│   │   │   ├── settings/
+│   │   │   └── tasks/
+│   │   ├── api/
+│   │   │   ├── agents/
+│   │   │   ├── auth/
+│   │   │   ├── chat/
+│   │   │   ├── conversations/
+│   │   │   ├── health/
+│   │   │   ├── projects/
+│   │   │   └── tasks/
+│   │   ├── auth/
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── components/
-│   ├── lib/
-│   │   └── utils.ts
-│   ├── server/
-│   └── types/
-├── .env.example
-├── .gitignore
+│   └── lib/
+│       ├── auth/
+│       ├── ai.ts
+│       ├── db.ts
+│       └── workspace.ts
+├── proxy.ts
 ├── package.json
 └── tsconfig.json
 ```
@@ -118,9 +149,9 @@ lucy/
 
 ### Prerequisites
 
-- Node.js 20.9 or later
+- Node.js 22 or later
 - npm
-- Git
+- A Neon project with Managed Auth enabled
 
 ### 1. Clone the repository
 
@@ -137,7 +168,7 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a local environment file by copying the example.
+Copy `.env.example` to `.env.local`.
 
 **Windows PowerShell**
 ```powershell
@@ -149,7 +180,13 @@ Copy-Item .env.example .env.local
 cp .env.example .env.local
 ```
 
-The environment file currently contains placeholders for future integrations. No live credentials are required to run the current frontend foundation. Do not commit `.env.local` or share secrets.
+Required server-side values:
+
+- `DATABASE_URL` — pooled Neon PostgreSQL connection string
+- `NEON_AUTH_BASE_URL` — Neon Managed Auth URL for the selected branch
+- `NEON_AUTH_COOKIE_SECRET` — random secret of at least 32 characters
+
+Never commit `.env.local` or expose secrets in client-side variables.
 
 ### 4. Start the development server
 
@@ -157,72 +194,93 @@ The environment file currently contains placeholders for future integrations. No
 npm run dev
 ```
 
-### 5. Open the application
-
-Visit http://localhost:3000.
-
-The dashboard UI prototype is available at http://localhost:3000/dashboard.
+Open [http://localhost:3000](http://localhost:3000).
 
 ## Available scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the local development server |
+| `npm run dev` | Start the development server |
 | `npm run build` | Create a production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run TypeScript type checking |
 
-## Database design
+## Application routes
 
-The initial PostgreSQL migration is located at `drizzle/0001_initial_schema.sql`.
+| Route | Purpose |
+| --- | --- |
+| `/` | Public landing page |
+| `/auth/sign-up` | Create an account |
+| `/auth/sign-in` | Sign in |
+| `/auth/verify-email` | Verify email with an OTP |
+| `/auth/forgot-password` | Request a password reset code |
+| `/auth/reset-password` | Set a new password with an OTP |
+| `/dashboard` | Workspace overview |
+| `/projects` | Project management |
+| `/tasks` | Task management |
+| `/agents` | Specialist role management and run interface |
+| `/chat` | Lucy conversations |
+| `/settings` | Account and workspace information |
 
-The proposed data model covers users and workspace membership, workspaces and roles, specialist agents and agent runs, projects and tasks, conversations and messages, memories and artifacts, and audit logs.
+## API overview
 
-The migration is a schema foundation only. It has not been applied to a live database. Read [Database Architecture](docs/DATABASE.md) before configuring or applying migrations.
+See [API Reference](docs/API.md) for request and response details.
 
-## Security and authentication
+| Endpoint | Purpose |
+| --- | --- |
+| `/api/auth/*` | Neon Managed Auth proxy |
+| `/api/health` | Database health check |
+| `/api/projects` | Project CRUD operations |
+| `/api/tasks` | Task CRUD operations |
+| `/api/agents` | Specialist profile management |
+| `/api/agents/:id/run` | Execute a specialist with the configured model |
+| `/api/conversations` | Conversation management |
+| `/api/chat` | Generate and save Lucy chat responses |
 
-Authentication is planned around Neon Managed Auth (Better Auth), subject to framework and SDK compatibility checks.
+All application data endpoints require a valid session and scope data to the user's workspace.
 
-The security design documents workspace membership, role-based authorization, server-side access checks, and secret handling.
+## AI provider setup
 
-Read [Authentication & Security](docs/AUTHENTICATION.md) for the current decision, compatibility notes, and implementation checklist. No live sign-in or sign-up flow is claimed at this stage.
+AI calls are **disabled by default**. The chat and specialist-run interfaces are present, but Lucy will not make model requests until a provider is intentionally configured.
 
-## Roadmap
+To enable direct OpenAI calls, set:
 
-- [x] Create the Next.js and TypeScript application foundation
-- [x] Build the initial landing page
-- [x] Create the dashboard UI prototype
-- [x] Document the initial PostgreSQL data model
-- [x] Prepare the initial SQL migration
-- [ ] Configure the managed database
-- [ ] Implement authentication and protected routes
-- [ ] Build workspace and project persistence
-- [ ] Implement conversations and AI chat
-- [ ] Integrate specialist agents and task execution
-- [ ] Add automated tests and continuous integration
-- [ ] Prepare deployment and production documentation
+```env
+LUCY_AI_ENABLED=true
+OPENAI_API_KEY=your-server-side-key
+OPENAI_MODEL=gpt-4.1-mini
+```
 
-## Screenshots
+Alternatively, configure Vercel AI Gateway:
 
-Screenshots will be added after capturing the current application in a running browser. The repository does not currently contain committed application screenshots.
+```env
+LUCY_AI_ENABLED=true
+AI_GATEWAY_MODEL=provider/model-from-the-live-catalog
+AI_GATEWAY_API_KEY=your-gateway-key
+```
 
-## Contributing
+On supported Vercel deployments, the server can use `VERCEL_OIDC_TOKEN` instead of a Gateway API key when OIDC is enabled. Choose a model and understand its usage cost before enabling AI. Do not put provider credentials in browser code.
 
-Contributions, suggestions, and bug reports are welcome.
+## Database notes
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Make focused changes.
-4. Run the available checks.
-5. Open a pull request with a clear description.
+Neon already contains the application's core tables, including users, workspaces, workspace members, agents, projects, tasks, conversations, messages, agent runs, memories, artifacts, and audit logs.
 
-For larger changes, open an issue first to discuss the approach.
+The SQL file under `drizzle/` documents the initial schema design. The live database schema has evolved beyond that original file; do not re-run it against an existing database. See [Database Architecture](docs/DATABASE.md).
 
-## Project status
+## Security
 
-Lucy AI is an actively developed personal project. The current focus is establishing a reliable application foundation before connecting authentication, persistent storage, and AI capabilities.
+- Authentication is handled by Neon Managed Auth.
+- Protected pages use the Next.js proxy integration.
+- Every data API checks the server-side session.
+- Workspace queries include the authenticated workspace ID.
+- SQL uses parameterized queries.
+- Database and AI credentials remain server-side.
+- AI execution stays disabled unless explicitly configured.
+
+## Development status
+
+Lucy AI is in active development. The main workspace workflows are implemented, while automated tests, production email branding, advanced authorization controls, richer agent tools, and live model-provider verification remain on the roadmap.
 
 <div align="center">
 
