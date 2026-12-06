@@ -1,44 +1,59 @@
 # Lucy AI — Database Architecture
 
-## Decision
+## Database
 
-Lucy uses PostgreSQL as its relational system of record. Neon is the planned managed PostgreSQL host; the application is not connected to a live database in this phase.
+Lucy uses **Neon PostgreSQL** as its relational system of record. The project has a live Neon database on its main branch. Application traffic uses the pooled `DATABASE_URL` connection string.
 
-Schema changes are versioned SQL migrations under `drizzle/` (migration SQL is the source of truth for this foundation). Use a **direct, unpooled** Neon connection for migrations and a pooled connection for application traffic.
+The database connection is only used from server-side Next.js code through the `pg` pool in `src/lib/db.ts`. It is never exposed to browser code.
 
-## Core domains
+## Existing tables
+
+The live database contains these application tables:
 
 | Domain | Tables | Purpose |
 | --- | --- | --- |
-| Identity | `users`, `workspace_members` | User profile and workspace membership; provider credentials/sessions are added with authentication |
-| Workspace | `workspaces` | Tenant boundary and ownership |
+| Identity | `users`, `workspace_members` | Application profile and workspace membership; Neon Auth owns passwords and sessions |
+| Workspace | `workspaces` | Workspace ownership and tenant boundary |
 | AI workforce | `agents`, `agent_runs` | Specialist configuration and execution history |
-| Work management | `projects`, `tasks` | Projects, assignments, priorities and lifecycle |
-| Assistant | `conversations`, `messages` | Chat history and model usage metadata |
-| Memory | `memories` | User- or agent-scoped durable memory records |
-| Files | `artifacts` | File metadata and object-storage keys; binary files live in object storage |
+| Work management | `projects`, `tasks` | Projects, assignments, priorities, and task lifecycle |
+| Assistant | `conversations`, `messages` | Conversation history and model metadata |
+| Memory | `memories` | User- or agent-scoped memory records |
+| Files | `artifacts` | File metadata and storage keys |
 | Governance | `audit_logs` | Workspace activity and traceability |
 
-## Tenant isolation
+Neon Managed Auth stores provider-managed identity and session data in its own `neon_auth` schema.
 
-Every workspace-owned record carries `workspace_id`. Composite foreign keys ensure project and agent assignments cannot accidentally cross workspace boundaries. Application queries must always scope workspace-owned data to a workspace the authenticated user belongs to. Add PostgreSQL row-level security policies before exposing direct client database access; the application server remains the only database client in the planned architecture.
+## Workspace isolation
 
-## Security and data handling
+- The application resolves the current user from the server-side Neon Auth session.
+- The server retrieves or provisions a workspace for that user.
+- Workspace-owned queries include the resolved workspace ID.
+- Mutations check both the resource ID and workspace ID.
+- Client requests do not determine their own authorization workspace.
 
-- Never commit `.env.local` or database credentials.
-- Use a pooled connection for normal serverless application queries and a direct connection for migrations.
-- Keep uploaded file bytes in object storage; store only metadata and storage keys in `artifacts`.
-- Keep provider secrets out of agent configuration and browser responses.
-- Authentication identities, sessions, password/OAuth handling, and authorization enforcement are implemented in the dedicated authentication phase.
-- Memory records need retention, deletion, and user-control workflows before production use.
-- Audit logs should avoid storing secrets, raw credentials, or unnecessary personal data.
+The app currently uses server-side authorization and parameterized SQL. Add and test PostgreSQL row-level security policies before introducing direct client database access.
 
-## Migration
+## Schema compatibility note
 
-Initial schema: `0001_initial_schema.sql`.
+`drizzle/0001_initial_schema.sql` documents the original schema design. The live Neon schema has evolved beyond that file, including its identity column types and relationship definitions. **Do not apply the original SQL file to the existing database.** Compare the live schema first and create new additive, versioned migrations for future changes.
 
-The migration has not been executed against a database. Review it and apply it only after a Neon project and connection are explicitly selected and configured. Do not paste connection strings into GitHub or chat.
+## Connection handling
 
-## Next phase
+- `DATABASE_URL` is the pooled connection for application traffic.
+- Use a direct, unpooled connection for future schema migrations.
+- Never commit connection strings or put them in client-side environment variables.
+- Keep pool size conservative for serverless deployment.
 
-Authentication and authorization: connect the identity provider to `users` and `workspace_members`, enforce workspace membership on every server-side operation, and add tests for cross-workspace access denial.
+## Data handling
+
+- File bytes belong in object storage; the database stores metadata and object keys.
+- AI provider credentials must never be stored in agent configuration or returned to the browser.
+- Memory records need retention and deletion controls before broad production use.
+- Audit events must not contain passwords, tokens, or unnecessary personal data.
+- Conversation history is workspace-scoped and should support user deletion/export policies before production.
+
+## Operational checks
+
+- `GET /api/health` checks database connectivity without returning connection details.
+- Application routes use parameterized SQL.
+- Add integration tests for resource ownership, workspace boundaries, and failed database connections.
