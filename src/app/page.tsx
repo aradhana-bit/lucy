@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bot, BriefcaseBusiness, ChartNoAxesCombined, Code2, Layers3, MessageSquareText, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, Code2, Layers3, MessageSquareText, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 
 const capabilities = [
   { icon: MessageSquareText, title: "One place to think", description: "A central assistant experience designed to turn rough ideas into clear next steps." },
