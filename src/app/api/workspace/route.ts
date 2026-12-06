@@ -13,7 +13,7 @@ export async function PATCH(request: Request) {
   const membership = await pool.query("SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2", [context.workspace.id, context.user.id]);
   if (!["owner", "admin"].includes(membership.rows[0]?.role)) return Response.json({ error: "You do not have permission to rename this workspace." }, { status: 403 });
 
-  const result = await pool.query("UPDATE workspaces SET name = $3, updated_at = now() WHERE id = $1 RETURNING id, name, slug", [context.workspace.id, name]);
-  if (!result.rows[0]) return Response.json({ error: "Workspace not found or you are not its owner." }, { status: 404 });
+  const result = await pool.query("UPDATE workspaces SET name = $2, updated_at = now() WHERE id = $1 RETURNING id, name, slug", [context.workspace.id, name]);
+  if (!result.rows[0]) return Response.json({ error: "Workspace not found." }, { status: 404 });
   return Response.json({ workspace: result.rows[0] });
 }
