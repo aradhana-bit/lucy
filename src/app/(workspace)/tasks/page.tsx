@@ -19,7 +19,6 @@ export default function TasksPage() {
   const [priority,setPriority] = useState("medium");
 
   async function load() {
-    setLoading(true);
     const [taskResponse,projectResponse] = await Promise.all([fetch("/api/tasks"),fetch("/api/projects")]);
     const [taskData,projectData] = await Promise.all([taskResponse.json(),projectResponse.json()]);
     if (!taskResponse.ok) setError(taskData.error || "Could not load tasks.");
