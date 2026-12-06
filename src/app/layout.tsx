@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   },
   description: "A thoughtful workspace for projects, tasks, and a team of specialist AI agents.",
   applicationName: "Lucy AI",
+  themeColor: "#0d080b",
   metadataBase: new URL("https://lucy-ai-lovat.vercel.app"),
   openGraph: {
     title: "Lucy AI — Your AI Workforce",

@@ -1,11 +1,11 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:160D25,45:5B3A91,100:160D25&text=LUCY%20AI&fontColor=F5F0FF&fontSize=62&fontAlignY=38&desc=The%20AI%20Workforce%20That%20Builds%20Your%20Business&descAlignY=58&descSize=15&animation=fadeIn"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:1B0A11,45:641D34,100:1B0A11&text=LUCY%20AI&fontColor=F5F0FF&fontSize=62&fontAlignY=38&desc=The%20AI%20Workforce%20That%20Builds%20Your%20Business&descAlignY=58&descSize=15&animation=fadeIn"/>
 
 <p><strong>One workspace for your ideas, projects, tasks, and specialist AI team.</strong></p>
 
 <p>
-<img src="https://img.shields.io/badge/Status-Early%20Access-8B5CF6?style=for-the-badge" alt="Early access"/>
+<img src="https://img.shields.io/badge/Status-Early%20Access-8A304B?style=for-the-badge" alt="Early access"/>
 <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js"/>
 <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript"/>
 <img src="https://img.shields.io/badge/Database-Neon%20PostgreSQL-00E599?style=for-the-badge&logo=postgresql" alt="Neon PostgreSQL"/>

@@ -2,7 +2,21 @@
 
 :root {
   color-scheme: dark;
-  background: #09090c;
+  background: #0d080b;
+  --color-violet-50: #fff1f2;
+  --color-violet-100: #ffe4e8;
+  --color-violet-200: #f2c1cc;
+  --color-violet-300: #b96b80;
+  --color-violet-400: #963c57;
+  --color-violet-500: #7b263f;
+  --color-violet-600: #641d34;
+  --color-violet-700: #4e172a;
+  --color-violet-800: #39111f;
+  --color-violet-900: #260b15;
+  --color-violet-950: #16070d;
+  --lucy-burgundy: #641d34;
+  --lucy-wine: #8a304b;
+  --lucy-rose: #b96b80;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -21,7 +35,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: #09090c;
+  background: #0d080b;
   color: #f4f4f5;
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -40,16 +54,19 @@ select {
 }
 
 ::selection {
-  background: rgba(167, 139, 250, 0.32);
+  background: rgba(185, 107, 128, 0.32);
   color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid rgba(196, 181, 253, 0.8);
+  outline: 2px solid rgba(242, 193, 204, 0.85);
   outline-offset: 3px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
+  scrollbar-color: #51303a transparent;
 }
+
+
+body { background-image: radial-gradient(ellipse at 15% 0%, rgba(100, 29, 52, 0.10), transparent 42%); }
