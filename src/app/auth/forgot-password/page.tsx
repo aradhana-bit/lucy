@@ -10,7 +10,7 @@ export default function ForgotPasswordPage(){
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
   async function submit(event:React.FormEvent){
-    event.preventDefault();setLoading(true);setError("");setMessage("");
+    event.preventDefault();setLoading(true);setError("");
     try{
       const result=await authClient.emailOtp.requestPasswordReset({email});
       if(result.error)setError(result.error.message||"Could not start password reset.");
