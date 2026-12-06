@@ -22,8 +22,15 @@ export default function AgentsPage(){
   const [runHistory,setRunHistory]=useState<AgentRun[]>([]);
   const [running,setRunning]=useState(false);
 
-  async function load(){const response=await fetch("/api/agents");const data=await response.json();if(response.ok)setAgents(data.agents||[]);else setError(data.error||"Could not load agents.");setLoading(false);}
-  useEffect(()=>{load();},[]);
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/agents").then(async response=>({ok:response.ok,data:await response.json()})).then(({ok,data})=>{
+      if(!active)return;
+      if(ok)setAgents(data.agents||[]);else setError(data.error||"Could not load agents.");
+      setLoading(false);
+    }).catch(()=>{if(active){setError("Could not load agents.");setLoading(false);}});
+    return ()=>{active=false;};
+  },[]);
 
   async function createAgent(event:React.FormEvent){event.preventDefault();setSaving(true);setError("");const response=await fetch("/api/agents",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,specialty,description,instructions})});const data=await response.json();if(response.ok){setAgents(current=>[data.agent,...current]);setName("");setSpecialty("");setDescription("");setInstructions("");setShowForm(false);}else setError(data.error||"Could not create agent.");setSaving(false);}
 
