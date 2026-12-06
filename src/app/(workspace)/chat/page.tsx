@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageSquare, Plus, Send, Sparkles } from "lucide-react";
+import { Archive, MessageSquare, Plus, Send, Sparkles } from "lucide-react";
 
 type Conversation={id:string;title:string;last_message:string|null;updated_at:string};
 type Message={id:string;role:string;content:string;created_at:string};
@@ -36,6 +36,14 @@ export default function ChatPage(){
     if(!response.ok){setError(data.error||"Could not create a conversation.");return;}
     setConversations(current=>[data.conversation,...current]);setActiveId(data.conversation.id);setMessages([]);
   }
+
+  async function archiveConversation(id:string){
+    const response=await fetch("/api/conversations/"+id,{method:"DELETE"});
+    const data=await response.json();
+    if(!response.ok){setError(data.error||"Could not archive conversation.");return;}
+    setConversations(current=>current.filter(conversation=>conversation.id!==id));
+    if(activeId===id){setActiveId("");setMessages([]);}
+  }
   useEffect(()=>{loadConversations();},[]);
   useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages]);
 
@@ -58,7 +66,7 @@ export default function ChatPage(){
   }
 
   return <div className="grid min-h-[calc(100vh-9rem)] gap-5 xl:grid-cols-[280px_1fr]">
-    <aside className="rounded-2xl border border-white/[0.08] bg-[#101014] p-4"><div className="flex items-center justify-between"><div><h1 className="text-sm font-semibold">Conversations</h1><p className="mt-1 text-[11px] text-zinc-600">Your saved chats</p></div><button onClick={createConversation} aria-label="New conversation" className="rounded-lg bg-violet-300/10 p-2 text-violet-200 hover:bg-violet-300/20"><Plus size={17}/></button></div><button onClick={createConversation} className="mt-5 flex w-full items-center gap-2 rounded-xl border border-white/[0.08] px-3 py-3 text-left text-xs text-zinc-300 hover:bg-white/[0.04]"><Plus size={15}/> New conversation</button><div className="mt-4 space-y-1">{loading?<p className="py-4 text-xs text-zinc-600">Loading chats...</p>:conversations.map(conversation=><button key={conversation.id} onClick={()=>openConversation(conversation.id)} className={"w-full rounded-xl px-3 py-3 text-left transition "+(activeId===conversation.id?"bg-violet-300/10 text-violet-100":"text-zinc-400 hover:bg-white/[0.04]")}><span className="block truncate text-xs font-medium">{conversation.title||"New conversation"}</span><span className="mt-1 block truncate text-[10px] text-zinc-600">{conversation.last_message||"No messages yet"}</span></button>)}</div></aside>
+    <aside className="rounded-2xl border border-white/[0.08] bg-[#101014] p-4"><div className="flex items-center justify-between"><div><h1 className="text-sm font-semibold">Conversations</h1><p className="mt-1 text-[11px] text-zinc-600">Your saved chats</p></div><button onClick={createConversation} aria-label="New conversation" className="rounded-lg bg-violet-300/10 p-2 text-violet-200 hover:bg-violet-300/20"><Plus size={17}/></button></div><button onClick={createConversation} className="mt-5 flex w-full items-center gap-2 rounded-xl border border-white/[0.08] px-3 py-3 text-left text-xs text-zinc-300 hover:bg-white/[0.04]"><Plus size={15}/> New conversation</button><div className="mt-4 space-y-1">{loading?<p className="py-4 text-xs text-zinc-600">Loading chats...</p>:conversations.map(conversation=><div key={conversation.id} className={"flex items-center gap-1 rounded-xl pr-2 transition "+(activeId===conversation.id?"bg-violet-300/10":"hover:bg-white/[0.04]")}><button onClick={()=>openConversation(conversation.id)} className={"min-w-0 flex-1 rounded-xl px-3 py-3 text-left "+(activeId===conversation.id?"text-violet-100":"text-zinc-400")}><span className="block truncate text-xs font-medium">{conversation.title||"New conversation"}</span><span className="mt-1 block truncate text-[10px] text-zinc-600">{conversation.last_message||"No messages yet"}</span></button><button onClick={()=>archiveConversation(conversation.id)} aria-label="Archive conversation" className="rounded-lg p-2 text-zinc-600 hover:bg-white/[0.06] hover:text-zinc-300"><Archive size={13}/></button></div>)}</div></aside>
     <section className="flex min-h-[600px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101014]"><div className="flex items-center gap-3 border-b border-white/[0.07] px-5 py-4"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-300/10 text-violet-200"><Sparkles size={18}/></span><div><h2 className="text-sm font-semibold">Ask Lucy</h2><p className="text-[11px] text-zinc-600">AI assistant · Provider setup required</p></div><span className="ml-auto rounded-full border border-amber-300/15 bg-amber-300/[0.06] px-2.5 py-1 text-[10px] text-amber-200">AI paused</span></div>
       <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-7">{messages.length?messages.map(message=><div key={message.id} className={"flex gap-3 "+(message.role==="user"?"justify-end":"justify-start")}><div className={"max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 "+(message.role==="user"?"bg-violet-300 text-[#171020]":"border border-white/[0.08] bg-white/[0.035] text-zinc-200")}>{message.content}</div></div>):<div className="mx-auto flex max-w-lg flex-col items-center py-16 text-center"><span className="flex size-14 items-center justify-center rounded-2xl bg-violet-300/10 text-violet-200"><MessageSquare size={24}/></span><h3 className="mt-5 text-lg font-semibold">A clearer way to think out loud.</h3><p className="mt-2 text-sm leading-6 text-zinc-500">Start a conversation with Lucy. Once an AI provider is configured, your chats will be saved here and Lucy can help with planning, research, and problem solving.</p><div className="mt-6 grid w-full gap-2 sm:grid-cols-2"><button onClick={()=>setInput("Help me plan a new project from idea to launch.")} className="rounded-xl border border-white/[0.08] p-3 text-left text-xs text-zinc-400 hover:border-violet-300/20">Plan a project</button><button onClick={()=>setInput("Help me break a large goal into manageable tasks.")} className="rounded-xl border border-white/[0.08] p-3 text-left text-xs text-zinc-400 hover:border-violet-300/20">Break down a goal</button></div></div>}{sending&&<p className="text-xs text-violet-200">Lucy is thinking...</p>}<div ref={bottomRef}/></div>
       {error&&<p role="alert" className="mx-5 mb-3 rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-3 py-2 text-xs leading-5 text-amber-100">{error}</p>}
