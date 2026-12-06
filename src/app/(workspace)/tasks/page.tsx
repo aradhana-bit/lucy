@@ -18,15 +18,20 @@ export default function TasksPage() {
   const [projectId,setProjectId] = useState("");
   const [priority,setPriority] = useState("medium");
 
-  async function load() {
-    const [taskResponse,projectResponse] = await Promise.all([fetch("/api/tasks"),fetch("/api/projects")]);
-    const [taskData,projectData] = await Promise.all([taskResponse.json(),projectResponse.json()]);
-    if (!taskResponse.ok) setError(taskData.error || "Could not load tasks.");
-    else setTasks(taskData.tasks || []);
-    if (projectResponse.ok) setProjects(projectData.projects || []);
-    setLoading(false);
-  }
-  useEffect(()=>{load();},[]);
+  useEffect(()=>{
+    let active=true;
+    Promise.all([fetch("/api/tasks"),fetch("/api/projects")]).then(async responses=>{
+      const [taskData,projectData]=await Promise.all([responses[0].json(),responses[1].json()]);
+      return {taskOk:responses[0].ok,projectOk:responses[1].ok,taskData,projectData};
+    }).then(({taskOk,projectOk,taskData,projectData})=>{
+      if(!active)return;
+      if(!taskOk)setError(taskData.error||"Could not load tasks.");
+      else setTasks(taskData.tasks||[]);
+      if(projectOk)setProjects(projectData.projects||[]);
+      setLoading(false);
+    }).catch(()=>{if(active){setError("Could not load workspace data.");setLoading(false);}});
+    return ()=>{active=false;};
+  },[]);
 
   async function createTask(event:React.FormEvent) {
     event.preventDefault();
