@@ -21,7 +21,7 @@ export default function Home() {
           </Link>
           <nav className="flex items-center gap-3">
             <a href="https://github.com/aradhana-bit/lucy" target="_blank" rel="noreferrer" className="hidden text-sm text-zinc-400 transition hover:text-white sm:block">GitHub</a>
-            <Link href="/auth/sign-in" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-violet-300/40 hover:bg-white/[0.04]">Sign in <ArrowUpRight size={15} /></Link>
+            <Link href="/auth/sign-in" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-violet-300/40 hover:bg-white/[0.04]">Sign in</Link><Link href="/auth/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-violet-300 px-4 py-2 text-sm font-semibold text-[#171020] transition hover:bg-violet-200">Get started <ArrowUpRight size={15} /></Link>
           </nav>
         </header>
 
@@ -31,7 +31,7 @@ export default function Home() {
             <h1 className="max-w-3xl text-5xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-6xl xl:text-7xl">Make room for the work <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-sky-300 bg-clip-text text-transparent">that matters.</span></h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-zinc-400 sm:text-lg">Lucy is being built to bring an intelligent assistant and a team of specialized AI agents into one thoughtful workspace — from the first idea to the work that follows.</p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href="/auth/sign-in" className="inline-flex items-center gap-2 rounded-xl bg-violet-300 px-5 py-3 text-sm font-semibold text-[#171020] shadow-lg shadow-violet-950/30 transition hover:bg-violet-200">Sign in to your workspace <ArrowRight size={16} /></Link>
+              <Link href="/auth/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-violet-300 px-5 py-3 text-sm font-semibold text-[#171020] shadow-lg shadow-violet-950/30 transition hover:bg-violet-200">Create your workspace <ArrowRight size={16} /></Link>
               <a href="https://github.com/aradhana-bit/lucy" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-medium text-zinc-300 transition hover:bg-white/[0.05]">Explore the project <Code2 size={16} /></a>
             </div>
             <p className="mt-5 text-xs text-zinc-600">Early development preview · Core AI features are still in progress</p>
