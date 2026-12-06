@@ -97,6 +97,10 @@ export async function ensureWorkspaceForUser(user: AppUser): Promise<Workspace> 
 export async function getAppContext() {
   const user = await getSessionUser();
   if (!user) return null;
-  const workspace = await ensureWorkspaceForUser(user);
-  return { user, workspace };
+  const existing = await pool.query(
+    "SELECT w.id, w.name, w.slug FROM workspaces w JOIN workspace_members m ON m.workspace_id = w.id WHERE m.user_id = $1 ORDER BY w.created_at ASC LIMIT 1",
+    [user.id],
+  );
+  const workspace = existing.rows[0] as Workspace | undefined;
+  return { user, workspace: workspace || await ensureWorkspaceForUser(user) };
 }
