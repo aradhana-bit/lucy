@@ -1,6 +1,5 @@
 import {
   Activity,
-  ArrowUpRight,
   Bot,
   CheckCircle2,
   ChevronDown,
@@ -20,9 +19,9 @@ import {
 } from "lucide-react";
 
 const agents = [
-  { name: "Product", role: "Plans and prioritizes", initials: "P", tone: "bg-sky-400/15 text-sky-300", status: "Ready" },
+  { name: "Product", role: "Plans and prioritizes", initials: "P", tone: "bg-sky-400/15 text-sky-300" },
   { name: "Research", role: "Finds clarity and insight", initials: "R", tone: "bg-violet-400/15 text-violet-300", status: "Ready" },
-  { name: "Developer", role: "Builds and ships", initials: "D", tone: "bg-emerald-400/15 text-emerald-300", status: "Ready" },
+  { name: "Developer", role: "Builds and ships", initials: "D", tone: "bg-zinc-600/15 text-emerald-300", status: "Ready" },
   { name: "Designer", role: "Shapes the experience", initials: "D", tone: "bg-pink-400/15 text-pink-300", status: "Ready" },
   { name: "Marketing", role: "Grows your audience", initials: "M", tone: "bg-orange-400/15 text-orange-300", status: "Ready" },
   { name: "Finance", role: "Tracks the numbers", initials: "F", tone: "bg-amber-400/15 text-amber-300", status: "Ready" },
