@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageSquare, Plus, Send, Sparkles, UserRound } from "lucide-react";
+import { MessageSquare, Plus, Send, Sparkles } from "lucide-react";
 
 type Conversation={id:string;title:string;last_message:string|null;updated_at:string};
 type Message={id:string;role:string;content:string;created_at:string};
