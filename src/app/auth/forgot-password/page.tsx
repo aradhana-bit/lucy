@@ -13,9 +13,9 @@ export default function ForgotPasswordPage(){
   async function submit(event:React.FormEvent){
     event.preventDefault();setLoading(true);setError("");setMessage("");
     try{
-      const result=await authClient.forgetPassword({email,redirectTo:"/auth/reset-password"});
+      const result=await authClient.emailOtp.requestPasswordReset({email});
       if(result.error)setError(result.error.message||"Could not start password reset.");
-      else setMessage("If an account exists for this address, password reset instructions have been sent.");
+      else window.location.assign("/auth/reset-password?email="+encodeURIComponent(email));
     }catch(err){setError(err instanceof Error?err.message:"Could not start password reset.");}
     setLoading(false);
   }
