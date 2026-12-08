@@ -12,7 +12,7 @@
 
 <img src="https://img.shields.io/badge/LUCY%20AI-8A304B?style=for-the-badge" alt="lucy theme" />
 
-[Repository](https://github.com/aradhana-bit/lucy) · [GitHub Profile](https://github.com/aradhana-bit)
+**[Live App](https://lucy-ai-lovat.vercel.app)** · [Repository](https://github.com/aradhana-bit/lucy) · [GitHub Profile](https://github.com/aradhana-bit)
 
 </div>
 
