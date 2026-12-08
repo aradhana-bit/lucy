@@ -12,7 +12,7 @@ export async function generateLucyResponse(messages: ChatMessage[]) {
   const model = openAiKey
     ? process.env.OPENAI_MODEL || "gpt-4.1-mini"
     : geminiKey
-      ? process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
+      ? process.env.GEMINI_MODEL || "gemini-3.1-flash-lite"
       : process.env.AI_GATEWAY_MODEL;
 
   if (!provider || !model) {
