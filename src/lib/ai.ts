@@ -6,23 +6,30 @@ export async function generateLucyResponse(messages: ChatMessage[]) {
   }
 
   const openAiKey = process.env.OPENAI_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
   const gatewayToken = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const provider = openAiKey ? "openai" : geminiKey ? "gemini" : gatewayToken ? "vercel-ai-gateway" : null;
   const model = openAiKey
     ? process.env.OPENAI_MODEL || "gpt-4.1-mini"
-    : process.env.AI_GATEWAY_MODEL;
+    : geminiKey
+      ? process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
+      : process.env.AI_GATEWAY_MODEL;
 
-  if (!model || (!openAiKey && !gatewayToken)) {
-    throw new Error("No AI provider is configured. Add an OpenAI key or configure Vercel AI Gateway before enabling Lucy AI.");
+  if (!provider || !model) {
+    throw new Error("No AI provider is configured. Add a Gemini API key for the free tier, or configure another provider.");
   }
 
-  const endpoint = openAiKey
+  const endpoint = provider === "openai"
     ? "https://api.openai.com/v1/chat/completions"
-    : "https://ai-gateway.vercel.sh/v1/chat/completions";
+    : provider === "gemini"
+      ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+      : "https://ai-gateway.vercel.sh/v1/chat/completions";
+  const apiKey = openAiKey || geminiKey || gatewayToken;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Bearer " + (openAiKey || gatewayToken),
+      Authorization: "Bearer " + apiKey,
     },
     body: JSON.stringify({
       model,
@@ -47,6 +54,6 @@ export async function generateLucyResponse(messages: ChatMessage[]) {
   return {
     content: content.trim(),
     model,
-    provider: openAiKey ? "openai" : "vercel-ai-gateway",
+    provider,
   };
 }
