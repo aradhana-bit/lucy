@@ -1,5 +1,11 @@
 <div align="center">
 
+<img src="README-BANNER.svg" alt="lucy — Building ideas into reality" width="100%" />
+
+</div>
+
+<div align="center">
+
 # Lucy AI
 
 **The AI workforce workspace for projects, tasks, conversations, and specialist agents.**
