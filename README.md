@@ -239,25 +239,17 @@ All application data endpoints require a valid session and scope data to the use
 
 ## AI provider setup
 
-AI calls are **disabled by default**. The chat and specialist-run interfaces are present, but Lucy will not make model requests until a provider is intentionally configured.
-
-To enable direct OpenAI calls, set:
+AI calls are **disabled by default**. To start with the free Gemini API tier, create an API key in [Google AI Studio](https://aistudio.google.com/api-keys), then add these server-side environment variables in Vercel:
 
 ```env
 LUCY_AI_ENABLED=true
-OPENAI_API_KEY=your-server-side-key
-OPENAI_MODEL=gpt-4.1-mini
+GEMINI_API_KEY=your-server-side-key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-Alternatively, configure Vercel AI Gateway:
+The Gemini Developer API offers a free tier with limited model access and rate limits. Free-tier requests may be used by Google to improve its products. Check the current [Gemini API pricing and free-tier limits](https://ai.google.dev/gemini-api/docs/pricing) before use. Do not enable billing or switch to paid models unless you deliberately choose to.
 
-```env
-LUCY_AI_ENABLED=true
-AI_GATEWAY_MODEL=provider/model-from-the-live-catalog
-AI_GATEWAY_API_KEY=your-gateway-key
-```
-
-On supported Vercel deployments, the server can use `VERCEL_OIDC_TOKEN` instead of a Gateway API key when OIDC is enabled. Choose a model and understand its usage cost before enabling AI. Do not put provider credentials in browser code.
+Optional paid providers remain supported through OpenAI or Vercel AI Gateway. Never put provider credentials in browser code or commit them to the repository.
 
 ## Database notes
 
