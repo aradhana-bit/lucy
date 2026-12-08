@@ -244,7 +244,7 @@ AI calls are **disabled by default**. To start with the free Gemini API tier, cr
 ```env
 LUCY_AI_ENABLED=true
 GEMINI_API_KEY=your-server-side-key
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.1-flash-lite
 ```
 
 The Gemini Developer API offers a free tier with limited model access and rate limits. Free-tier requests may be used by Google to improve its products. Check the current [Gemini API pricing and free-tier limits](https://ai.google.dev/gemini-api/docs/pricing) before use. Do not enable billing or switch to paid models unless you deliberately choose to.
